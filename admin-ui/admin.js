@@ -1,0 +1,65 @@
+(function () {
+  var key = "";
+  var lf = document.getElementById("lf"), lm = document.getElementById("lm"),
+      panel = document.getElementById("panel"),
+      pend = document.getElementById("pend"), appr = document.getElementById("appr");
+
+  function api(method, body) {
+    return fetch("/api/moderate", {
+      method: method,
+      headers: { "Content-Type": "application/json", "X-Admin-Key": key },
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function (r) {
+      return r.json().then(function (j) {
+        if (!r.ok) throw new Error(j.error || "Erro");
+        return j;
+      });
+    });
+  }
+
+  function item(c, buttons) {
+    var d = document.createElement("div"); d.className = "cm";
+    var n = document.createElement("b"); n.textContent = c.name;
+    var t = document.createElement("time"); t.textContent = new Date(c.ts).toLocaleString("pt-BR");
+    var p = document.createElement("p"); p.textContent = c.text;
+    d.appendChild(n); d.appendChild(t); d.appendChild(p);
+    if (c.meta || c.contact) {
+      var m = document.createElement("div"); m.className = "meta";
+      m.textContent = (c.meta ? "IP " + c.meta.ip + " | " + c.meta.country + " | " + c.meta.ua : "dados de segurança já apagados") +
+        (c.contact ? " | contato: " + c.contact : "");
+      d.appendChild(m);
+    }
+    buttons.forEach(function (b) {
+      var btn = document.createElement("button");
+      btn.type = "button"; btn.textContent = b.label; btn.className = "mt";
+      btn.addEventListener("click", function () {
+        btn.disabled = true;
+        api("POST", { id: c.id, action: b.action }).then(load).catch(function (e) { alert(e.message); btn.disabled = false; });
+      });
+      d.appendChild(btn); d.appendChild(document.createTextNode(" "));
+    });
+    return d;
+  }
+
+  function fill(box, list, buttons, empty) {
+    box.textContent = "";
+    if (!list.length) { var e = document.createElement("p"); e.className = "hint"; e.textContent = empty; box.appendChild(e); return; }
+    list.forEach(function (c) { box.appendChild(item(c, buttons)); });
+  }
+
+  function load() {
+    return api("GET").then(function (j) {
+      panel.hidden = false;
+      fill(pend, j.pending, [{ label: "Aprovar", action: "approve" }, { label: "Rejeitar", action: "reject" }], "Nenhum comentário aguardando.");
+      fill(appr, j.approved, [{ label: "Apagar", action: "delete" }], "Nenhum comentário publicado.");
+    });
+  }
+
+  lf.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    key = document.getElementById("key").value;
+    lm.textContent = "Entrando...";
+    load().then(function () { lf.hidden = true; })
+      .catch(function (e) { lm.textContent = e.message; lm.className = "msg err"; });
+  });
+})();

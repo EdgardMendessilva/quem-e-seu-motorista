@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Moderação</title>
+<script src="/boot.js"></script>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main class="wrap">
+  <h1>Moderação de comentários</h1>
+  <form id="lf" class="card" novalidate>
+    <input id="key" type="password" placeholder="Chave de administrador" autocomplete="current-password" required>
+    <button type="submit">Entrar</button>
+    <div class="msg" id="lm" role="status"></div>
+  </form>
+  <div id="panel" hidden>
+    <section class="card"><h2>Aguardando aprovação</h2><div id="pend"></div></section>
+    <section class="card"><h2>Publicados</h2><div id="appr"></div></section>
+  </div>
+</main>
+<script src="admin.js" defer></script>
+</body>
+</html>
