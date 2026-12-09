@@ -190,3 +190,4 @@ button:disabled{opacity:.6}
   .stats{grid-template-columns:repeat(4,1fr)}
   section.s{padding:112px 0}
 }
+[hidden]{display:none!important}

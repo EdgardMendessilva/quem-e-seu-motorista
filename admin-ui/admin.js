@@ -55,11 +55,39 @@
     });
   }
 
+  var cvs = document.getElementById("cvs"), cvf = document.getElementById("cvf"),
+      cvu = document.getElementById("cvu"), cvd = document.getElementById("cvd");
+
+  function cvInfo() {
+    return fetch("/api/curriculo?info", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
+      cvs.textContent = j.exists
+        ? "Publicado (" + Math.round(j.size / 1024) + " KB, enviado em " + new Date(j.ts).toLocaleString("pt-BR") + "). O botão de baixar aparece no site."
+        : "Nenhum currículo publicado. O botão de baixar fica escondido no site.";
+      cvd.hidden = !j.exists;
+    }).catch(function () { cvs.textContent = "Não foi possível verificar."; });
+  }
+  function cvCall(method, body) {
+    return fetch("/api/curriculo", { method: method, headers: { "X-Admin-Key": key }, body: body })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "Erro"); return j; }); });
+  }
+  cvu.addEventListener("click", function () {
+    var f = cvf.files && cvf.files[0];
+    if (!f) { alert("Escolha o arquivo PDF primeiro."); return; }
+    cvu.disabled = true;
+    cvCall("PUT", f).then(function () { cvf.value = ""; return cvInfo(); })
+      .catch(function (e) { alert(e.message); }).then(function () { cvu.disabled = false; });
+  });
+  cvd.addEventListener("click", function () {
+    if (!confirm("Apagar o currículo do site?")) return;
+    cvd.disabled = true;
+    cvCall("DELETE").then(cvInfo).catch(function (e) { alert(e.message); }).then(function () { cvd.disabled = false; });
+  });
+
   lf.addEventListener("submit", function (ev) {
     ev.preventDefault();
     key = document.getElementById("key").value;
     lm.textContent = "Entrando...";
-    load().then(function () { lf.hidden = true; })
+    load().then(function () { lf.hidden = true; cvInfo(); })
       .catch(function (e) { lm.textContent = e.message; lm.className = "msg err"; });
   });
 })();

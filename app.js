@@ -119,3 +119,12 @@
   });
   load();
 })();
+
+(function () {
+  var b = document.getElementById("cv");
+  if (!b) return;
+  fetch("/api/curriculo?info", { cache: "no-store" })
+    .then(function (r) { return r.json(); })
+    .then(function (j) { if (j && j.exists) b.hidden = false; })
+    .catch(function () {});
+})();
