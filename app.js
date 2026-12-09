@@ -9,7 +9,9 @@
     if (ttl) ttl.textContent = light ? "Claro" : "Escuro";
     if (tt) { tt.setAttribute("aria-pressed", light ? "true" : "false"); tt.setAttribute("aria-label", light ? "Tema claro ativo. Mudar para escuro" : "Tema escuro ativo. Mudar para claro"); }
   }
+  window.addEventListener("themechange", function () { themeLabel(); paint(); });
   if (tt) tt.addEventListener("click", function () {
+    window.__themeTouched = true;
     root.setAttribute("data-theme", root.getAttribute("data-theme") === "light" ? "dark" : "light");
     themeLabel(); paint();
   });

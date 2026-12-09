@@ -83,11 +83,28 @@
     cvCall("DELETE").then(cvInfo).catch(function (e) { alert(e.message); }).then(function () { cvd.disabled = false; });
   });
 
+  var ths = document.getElementById("ths"), thm = document.getElementById("thm");
+  function thLoad() {
+    fetch("/api/tema", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
+      var r = document.querySelector('input[name="th"][value="' + (j.theme === "light" ? "light" : "dark") + '"]');
+      if (r) r.checked = true;
+    }).catch(function () {});
+  }
+  ths.addEventListener("click", function () {
+    var v = document.querySelector('input[name="th"]:checked').value;
+    ths.disabled = true; thm.textContent = "Salvando...";
+    fetch("/api/tema", { method: "POST", headers: { "Content-Type": "application/json", "X-Admin-Key": key }, body: JSON.stringify({ theme: v }) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "Erro"); return j; }); })
+      .then(function () { thm.textContent = "Salvo: o site abre no tema " + (v === "light" ? "claro" : "escuro") + "."; })
+      .catch(function (e) { thm.textContent = e.message; })
+      .then(function () { ths.disabled = false; });
+  });
+
   lf.addEventListener("submit", function (ev) {
     ev.preventDefault();
     key = document.getElementById("key").value;
     lm.textContent = "Entrando...";
-    load().then(function () { lf.hidden = true; cvInfo(); })
+    load().then(function () { lf.hidden = true; cvInfo(); thLoad(); })
       .catch(function (e) { lm.textContent = e.message; lm.className = "msg err"; });
   });
 })();
