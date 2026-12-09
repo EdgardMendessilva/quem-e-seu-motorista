@@ -51,7 +51,7 @@
     var first;
     if (s.last) {
       var a1 = el("a", "pbtn", "Ver a página do Edgard"); a1.href = "/";
-      var a2 = el("a", "pbtn alt", "Falar com o Edgard"); a2.href = "https://wa.me/5511914065979";
+      var a2 = el("a", "pbtn alt", "Falar com o Edgard"); a2.href = "https://wa.me/5511954972242";
       a2.target = "_blank"; a2.rel = "noopener";
       d.appendChild(a1); d.appendChild(a2); first = a1;
     } else {
