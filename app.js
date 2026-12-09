@@ -130,3 +130,5 @@
     .then(function (j) { if (j && j.exists) b.hidden = false; })
     .catch(function () {});
 })();
+
+(function(){var bs=document.querySelectorAll('.fb[data-inf]');bs.forEach(function(b){b.addEventListener('click',function(){var id=b.getAttribute('data-inf'),box=document.getElementById(id),abrir=box.hidden;bs.forEach(function(x){x.setAttribute('aria-expanded','false');x.querySelector('i').textContent='+';document.getElementById(x.getAttribute('data-inf')).hidden=true});if(abrir){box.hidden=false;b.setAttribute('aria-expanded','true');b.querySelector('i').textContent='\u2212'}})})})();

@@ -216,3 +216,13 @@ details.mais dl{margin-top:12px;padding:16px 18px;border-radius:12px;background:
 details.mais dt{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--acc-t);margin-top:10px}
 details.mais dt:first-child{margin-top:0}
 details.mais dd{color:var(--mut);font-size:15px;line-height:1.6;margin:3px 0 0}
+
+.fpn{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:26px}
+.fb{border:0;font:inherit;font-weight:600;font-size:15px;color:var(--txt);text-decoration:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 16px;border-radius:12px;cursor:pointer;text-align:left;background:color-mix(in srgb,var(--txt) 8%,var(--bg,transparent));box-shadow:0 8px 20px rgba(0,0,0,.22);transition:transform .25s,background .25s,box-shadow .25s}
+.fb i{font-style:normal;color:var(--acc-t);font-family:var(--mono)}
+.fb:hover,.fb[aria-expanded=true]{transform:translateY(-3px);background:color-mix(in srgb,var(--txt) 14%,transparent);box-shadow:0 12px 26px rgba(0,0,0,.3)}
+.finf{margin-top:14px;padding:18px 20px;border-radius:12px;background:color-mix(in srgb,var(--txt) 8%,transparent);box-shadow:0 12px 28px rgba(0,0,0,.25)}
+.finf h3{font-family:var(--disp);font-size:18px;font-weight:600;margin:0 0 4px}
+.finf small{display:block;font-family:var(--mono);font-size:12px;color:var(--acc-t);margin-bottom:8px}
+.finf p{color:var(--mut);font-size:15px;line-height:1.6;margin:0}
+@media (prefers-reduced-motion:reduce){.fb{transition:none}}
