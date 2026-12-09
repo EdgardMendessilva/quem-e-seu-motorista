@@ -78,6 +78,10 @@ export async function onRequest({ request, env, next }) {
       return serveAsset(env, url, "/admin-ui/");
     }
     if (p === base + "/admin.js") return serveAsset(env, url, "/admin-ui/admin.js");
+    const PWA = { "/pwa.js": "pwa.js", "/sw.js": "sw.js", "/manifest.webmanifest": "manifest.webmanifest",
+      "/icon-180.png": "icon-180.png", "/icon-192.png": "icon-192.png", "/icon-512.png": "icon-512.png" };
+    const f = PWA[p.slice(base.length)];
+    if (p.startsWith(base + "/") && f) return serveAsset(env, url, "/admin-ui/" + f);
   }
 
   if (EXACT.has(p) || PREFIXES.some((x) => p.startsWith(x))) return blocked();
