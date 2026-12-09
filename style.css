@@ -206,3 +206,13 @@ button:disabled{opacity:.6}
 .fl .x{position:absolute;top:4px;right:6px;width:32px;height:32px;padding:0;background:transparent;color:var(--mut);font-size:22px;line-height:1;border:0;cursor:pointer}
 .fl .stars{font-size:22px;letter-spacing:5px;margin:0 0 2px}
 @media (prefers-reduced-motion:reduce){.ck{transition:opacity .4s;transform:none}.fl{transition:none}}
+
+em.dev{font-style:normal;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.04em;margin-left:8px;padding:3px 8px;border-radius:3px;color:var(--acc-t);background:color-mix(in srgb,var(--acc-t) 14%,transparent);vertical-align:middle;white-space:nowrap}
+details.mais{margin-top:10px}
+details.mais summary{cursor:pointer;font-family:var(--mono);font-size:13px;color:var(--acc-t);list-style:none;display:inline-block;padding:6px 12px;border-radius:4px;background:color-mix(in srgb,var(--txt) 9%,transparent)}
+details.mais summary::-webkit-details-marker{display:none}
+details.mais summary:hover{background:color-mix(in srgb,var(--txt) 16%,transparent)}
+details.mais dl{margin-top:12px;padding:16px 18px;border-radius:12px;background:color-mix(in srgb,var(--txt) 7%,transparent);box-shadow:0 10px 24px rgba(0,0,0,.18)}
+details.mais dt{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--acc-t);margin-top:10px}
+details.mais dt:first-child{margin-top:0}
+details.mais dd{color:var(--mut);font-size:15px;line-height:1.6;margin:3px 0 0}
