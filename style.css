@@ -226,3 +226,6 @@ details.mais dd{color:var(--mut);font-size:15px;line-height:1.6;margin:3px 0 0}
 .finf small{display:block;font-family:var(--mono);font-size:12px;color:var(--acc-t);margin-bottom:8px}
 .finf p{color:var(--mut);font-size:15px;line-height:1.6;margin:0}
 @media (prefers-reduced-motion:reduce){.fb{transition:none}}
+
+details.mais dd a{color:var(--acc-t);text-decoration:none}
+details.mais dd a:hover{text-decoration:underline}
