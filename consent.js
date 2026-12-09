@@ -33,7 +33,7 @@
     x.type = "button"; x.setAttribute("aria-label", "Fechar");
     var h = el("h2", "", "Sua avaliação é muito importante para ele."); h.id = "st-t";
     var s = el("div", "stars", "★★★★★"); s.setAttribute("aria-hidden", "true");
-    var m = el("p", "", "Deixe 5 estrelas!");
+    var m = el("p", "", "Ao final da corrida, avalie no seu aplicativo da 99. Deixe 5 estrelas!");
     var b = el("button", "pbtn", "Pode deixar!"); b.type = "button";
     d.appendChild(x); d.appendChild(h); d.appendChild(s); d.appendChild(m); d.appendChild(b);
     ov.appendChild(d); document.body.appendChild(ov);
