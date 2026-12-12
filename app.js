@@ -132,3 +132,7 @@
 })();
 
 (function(){var bs=document.querySelectorAll('.fb[data-inf]');bs.forEach(function(b){b.addEventListener('click',function(){var id=b.getAttribute('data-inf'),box=document.getElementById(id),abrir=box.hidden;bs.forEach(function(x){x.setAttribute('aria-expanded','false');x.querySelector('i').textContent='+';document.getElementById(x.getAttribute('data-inf')).hidden=true});if(abrir){box.hidden=false;b.setAttribute('aria-expanded','true');b.querySelector('i').textContent='\u2212'}})})})();
+
+(function(){try{if(sessionStorage.getItem("visita-ok"))return;sessionStorage.setItem("visita-ok","1")}catch(e){}
+var qr=/[?&]o=qr(&|$)/.test(location.search);
+try{fetch("/api/visita",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({o:qr?"qr":""}),keepalive:true}).catch(function(){})}catch(e){}})();

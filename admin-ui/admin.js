@@ -100,11 +100,26 @@
       .then(function () { ths.disabled = false; });
   });
 
+  function acLoad() {
+    var s = document.getElementById("acs"), l = document.getElementById("acl");
+    fetch("/api/visita", { headers: { "X-Admin-Key": key }, cache: "no-store" })
+      .then(function (r) { return r.json().then(function (x) { if (!r.ok) throw new Error(x.error || "Erro"); return x; }); })
+      .then(function (x) {
+        s.textContent = "Total: " + x.total_v + " acessos, " + x.total_q + " pelo QR Code (contagem aproximada, a partir de hoje).";
+        l.textContent = "";
+        x.dias.forEach(function (d) {
+          var p = document.createElement("p");
+          p.className = "hint";
+          p.textContent = d.d.split("-").reverse().join("/") + ": " + d.v + " acessos, " + d.q + " pelo QR";
+          l.appendChild(p);
+        });
+      }).catch(function () { s.textContent = "Não foi possível carregar."; });
+  }
   lf.addEventListener("submit", function (ev) {
     ev.preventDefault();
     key = document.getElementById("key").value;
     lm.textContent = "Entrando...";
-    load().then(function () { lf.hidden = true; cvInfo(); thLoad(); })
+    load().then(function () { lf.hidden = true; cvInfo(); thLoad(); acLoad(); })
       .catch(function (e) { lm.textContent = e.message; lm.className = "msg err"; });
   });
 })();
