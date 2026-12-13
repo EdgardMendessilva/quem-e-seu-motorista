@@ -2,6 +2,8 @@
 // 1) Serve o painel de moderação num caminho secreto (variável ADMIN_PATH, fora do repositório).
 // 2) Bloqueia (403) caminhos que scanners e pentesters costumam testar.
 
+import { retorno } from "./_lib/radio.js";
+
 const QUIPS = ["Boa, tenta a próxima!", "Quase. Tenta outra!", "Bela tentativa. Próxima!"];
 
 const EXACT = new Set([
@@ -77,6 +79,7 @@ export async function onRequest({ request, env, next }) {
       if (!url.pathname.endsWith("/")) return Response.redirect(url.origin + url.pathname + "/", 308);
       return serveAsset(env, url, "/admin-ui/");
     }
+    if (p === base + "/spotify") return retorno(env, url);
     if (p === base + "/admin.js") return serveAsset(env, url, "/admin-ui/admin.js");
     const PWA = { "/pwa.js": "pwa.js", "/sw.js": "sw.js", "/manifest.webmanifest": "manifest.webmanifest",
       "/icon-180.png": "icon-180.png", "/icon-192.png": "icon-192.png", "/icon-512.png": "icon-512.png" };

@@ -115,11 +115,66 @@
         });
       }).catch(function () { s.textContent = "Não foi possível carregar."; });
   }
+  function rd(metodo, q, corpo) {
+    return fetch("/api/radio" + (q || ""), {
+      method: metodo,
+      headers: { "Content-Type": "application/json", "X-Admin-Key": key },
+      body: corpo ? JSON.stringify(corpo) : undefined,
+      cache: "no-store"
+    }).then(function (r) {
+      return r.json().then(function (x) { if (!r.ok) throw new Error(x.error || "Erro"); return x; });
+    });
+  }
+  function rdLoad() {
+    var s = document.getElementById("sps"), c = document.getElementById("spc"), b = document.getElementById("spb");
+    var vindo = location.search.indexOf("sp=ok") >= 0 ? "Spotify conectado. " : location.search.indexOf("sp=erro") >= 0 ? "A conexão com o Spotify falhou. Tente de novo. " : "";
+    rd("GET", "?acao=estado").then(function (x) {
+      if (!x.conectado) { s.textContent = vindo + "Spotify não conectado."; c.hidden = false; c.textContent = "Conectar Spotify"; b.hidden = true; return; }
+      var ap = x.aparelhos.map(function (a) { return a.nome + (a.ativo ? " (ativo)" : ""); }).join(", ");
+      s.textContent = vindo + "Spotify conectado. " + (ap ? "Aparelhos: " + ap + "." : "Nenhum aparelho aberto: abra o Spotify no celular.") + (x.aviso ? " Aviso: " + x.aviso : "");
+      c.hidden = true; b.hidden = false;
+    }).catch(function (e) { s.textContent = e.message; });
+  }
+  document.getElementById("spc").addEventListener("click", function () {
+    var c = this; c.disabled = true;
+    rd("POST", "", { acao: "login" }).then(function (x) { location.href = x.url; })
+      .catch(function (e) { alert(e.message); c.disabled = false; });
+  });
+  function rdBuscar() {
+    var q = document.getElementById("spq").value.trim(), r = document.getElementById("spr"), g = document.getElementById("spg");
+    if (q.length < 2) return;
+    g.disabled = true; r.textContent = "Buscando...";
+    rd("GET", "?acao=buscar&q=" + encodeURIComponent(q)).then(function (x) {
+      r.textContent = "";
+      if (!x.itens.length) { r.textContent = "Nada encontrado."; return; }
+      x.itens.forEach(function (m) {
+        var d = document.createElement("div"); d.className = "cm";
+        var n = document.createElement("b"); n.textContent = m.nome;
+        var p = document.createElement("p"); p.textContent = m.artista;
+        d.appendChild(n); d.appendChild(p);
+        [["Tocar agora", "agora"], ["Na fila", "fila"]].forEach(function (o) {
+          var btn = document.createElement("button");
+          btn.type = "button"; btn.className = "mt"; btn.textContent = o[0];
+          btn.addEventListener("click", function () {
+            btn.disabled = true;
+            rd("POST", "", { acao: "tocar", uri: m.uri, modo: o[1] })
+              .then(function () { btn.textContent = o[1] === "agora" ? "Tocando" : "Na fila"; })
+              .catch(function (e) { alert(e.message); btn.disabled = false; });
+          });
+          d.appendChild(btn); d.appendChild(document.createTextNode(" "));
+        });
+        r.appendChild(d);
+      });
+    }).catch(function (e) { r.textContent = e.message; }).then(function () { g.disabled = false; });
+  }
+  document.getElementById("spg").addEventListener("click", rdBuscar);
+  document.getElementById("spq").addEventListener("keydown", function (e) { if (e.key === "Enter") rdBuscar(); });
+
   lf.addEventListener("submit", function (ev) {
     ev.preventDefault();
     key = document.getElementById("key").value;
     lm.textContent = "Entrando...";
-    load().then(function () { lf.hidden = true; cvInfo(); thLoad(); acLoad(); })
+    load().then(function () { lf.hidden = true; cvInfo(); thLoad(); acLoad(); rdLoad(); })
       .catch(function (e) { lm.textContent = e.message; lm.className = "msg err"; });
   });
 })();
