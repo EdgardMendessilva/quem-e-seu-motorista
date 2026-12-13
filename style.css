@@ -229,3 +229,11 @@ details.mais dd{color:var(--mut);font-size:15px;line-height:1.6;margin:3px 0 0}
 
 details.mais dd a{color:var(--acc-t);text-decoration:none}
 details.mais dd a:hover{text-decoration:underline}
+
+.ac{display:flex;flex-direction:column;gap:10px;margin-top:22px;padding:18px;border-radius:18px;background:var(--panel);color:var(--txt);text-decoration:none;max-width:520px}
+.ac-t{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--acc-t)}
+.ac-l{display:flex;flex-wrap:wrap;gap:8px}
+.ac-l b{font-weight:600;font-size:15px;padding:9px 14px;border-radius:999px;background:var(--acc);color:var(--on-acc)}
+.ac-l b.ac-dev{background:var(--panel2);color:var(--mut)}
+.ac i,.bd-ac i{font-style:normal;font-weight:500;font-size:12px;margin-left:6px;opacity:.9}
+.ac:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
