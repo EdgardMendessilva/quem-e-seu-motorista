@@ -127,10 +127,10 @@
   }
   function rdLoad() {
     var s = document.getElementById("sps"), c = document.getElementById("spc"), b = document.getElementById("spb");
-    var vindo = location.search.indexOf("sp=ok") >= 0 ? "Spotify conectado. " : location.search.indexOf("sp=erro") >= 0 ? "A conexão com o Spotify falhou. Tente de novo. " : "";
+    var vindo = location.search.indexOf("sp=erro") >= 0 ? "A conexão com o Spotify falhou. Tente de novo. " : "";
     rd("GET", "?acao=estado").then(function (x) {
       if (!x.conectado) { s.textContent = vindo + "Spotify não conectado."; c.hidden = false; c.textContent = "Conectar Spotify"; b.hidden = true; return; }
-      var ap = x.aparelhos.map(function (a) { return a.nome + (a.ativo ? " (ativo)" : ""); }).join(", ");
+      var ap = x.aparelhos.map(function (a) { return a.nome + (a.tipo ? " [" + a.tipo + "]" : "") + (a.ativo ? " (ativo)" : ""); }).join(", ");
       s.textContent = vindo + "Spotify conectado. " + (ap ? "Aparelhos: " + ap + "." : "Nenhum aparelho aberto: abra o Spotify no celular.") + (x.aviso ? " Aviso: " + x.aviso : "");
       c.hidden = true; b.hidden = false;
     }).catch(function (e) { s.textContent = e.message; });

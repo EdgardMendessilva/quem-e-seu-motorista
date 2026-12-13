@@ -84,7 +84,7 @@ export async function estado(env) {
   const conectado = !!(await env.COMMENTS.get("sp:rt"));
   if (!conectado) return { conectado: false, aparelhos: [] };
   const d = await sp(env, "GET", "/me/player/devices");
-  const ap = d.status === 200 && Array.isArray(d.j.devices) ? d.j.devices.map((x) => ({ nome: x.name, ativo: !!x.is_active })) : [];
+  const ap = d.status === 200 && Array.isArray(d.j.devices) ? d.j.devices.map((x) => ({ nome: x.name, tipo: x.type, ativo: !!x.is_active })) : [];
   return { conectado: true, aparelhos: ap, aviso: d.status === 200 ? "" : msgErro(d) };
 }
 
@@ -109,8 +109,12 @@ export async function tocar(env, uri, modo) {
   if (r.status === 404) {
     const d = await sp(env, "GET", "/me/player/devices");
     const lista = d.status === 200 ? d.j.devices || [] : [];
-    if (!lista.length) return { erro: "Abra o Spotify no celular (com a Bluetooth do carro) e toque uma música.", status: 404 };
-    r = await chamar(lista[0].id);
+    const alvo = lista.find((x) => x.is_active) || lista.find((x) => x.type === "Smartphone");
+    if (!alvo) {
+      const vistos = lista.map((x) => x.name).join(", ");
+      return { erro: "O Spotify do celular não está aberto. Abra o app, toque uma música e tente de novo." + (vistos ? " Aparelhos vistos: " + vistos + "." : ""), status: 404 };
+    }
+    r = await chamar(alvo.id);
   }
   if (r.status >= 200 && r.status < 300) return { ok: true };
   return { erro: msgErro(r), status: r.status };
