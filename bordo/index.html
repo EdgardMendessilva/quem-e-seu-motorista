@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a0d12">
+<title>A bordo — Edgard Mendes</title>
+<script src="/boot.js"></script>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/bordo/bordo.css">
+</head>
+<body class="bd">
+<main class="bd-w">
+  <p class="bd-k">Rádio do motorista</p>
+
+  <section id="s-load"><p class="bd-p">Carregando…</p></section>
+
+  <section id="s-off" hidden>
+    <h1 class="bd-h1">A rádio está descansando.</h1>
+    <p class="bd-p">Ela fica ativa durante as corridas do Edgard. Se quiser ouvir algo, é só pedir a ele.</p>
+    <a class="bd-gh bd-mt" href="/">Conheça o Edgard</a>
+  </section>
+
+  <section id="s-cad" hidden>
+    <h1 class="bd-h1">Bem-vindo a bordo.</h1>
+    <p class="bd-p">Faça um cadastro rápido para pedir músicas e ver o Wi-Fi do carro durante a corrida.</p>
+    <form id="fc" class="bd-form" novalidate>
+      <label class="bd-lbl">Nome
+        <input id="fn" class="bd-in" type="text" autocomplete="given-name" maxlength="60" required>
+      </label>
+      <label class="bd-lbl">WhatsApp
+        <input id="fw" class="bd-in" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(11) 90000-0000" maxlength="20" required>
+      </label>
+      <label class="bd-ck"><input id="fa" type="checkbox" required><span>Li e aceito a <a href="/privacidade/" target="_blank" rel="noopener">Política de Privacidade</a> e autorizo o Edgard a guardar meu nome e WhatsApp para liberar o acesso.</span></label>
+      <label class="bd-ck"><input id="fm" type="checkbox"><span>Quero receber novidades e ofertas do Edgard no WhatsApp. (opcional)</span></label>
+      <button type="submit" class="bd-bt" id="fb">Liberar acesso</button>
+      <div class="bd-msg" id="fe" role="alert"></div>
+    </form>
+  </section>
+
+  <section id="s-menu" hidden>
+    <div class="bd-chip"><i aria-hidden="true"></i><span id="tm1">30:00</span> restantes</div>
+    <h1 class="bd-h1" id="ola">Olá.</h1>
+    <p class="bd-p">Aproveite a viagem. O que você quer fazer?</p>
+    <button type="button" class="bd-card" id="go-mus"><b>Música</b><span>Escolha o que toca no som do carro.</span></button>
+    <div class="bd-card" id="wf" hidden><b>Wi-Fi do carro</b><span id="wfn">—</span><span id="wfs" class="bd-mono">—</span><button type="button" class="bd-gh" id="wfc">Copiar senha</button></div>
+    <a class="bd-bt bd-mt" href="/">Conheça mais sobre o Edgard</a>
+    <button type="button" class="bd-gh" id="sai">Encerrar minha sessão</button>
+  </section>
+
+  <section id="s-mus" hidden>
+    <button type="button" class="bd-back" id="volta">&larr; Voltar</button>
+    <div class="bd-chip"><i aria-hidden="true"></i><span id="tm2">30:00</span> restantes · <span id="pr">3</span> pedidos</div>
+    <h1 class="bd-h2">Música</h1>
+    <div class="bd-srch">
+      <input id="bq" class="bd-in" type="search" placeholder="Buscar música ou artista" autocomplete="off" aria-label="Buscar música ou artista">
+    </div>
+    <button type="button" class="bd-bt" id="bg">Buscar</button>
+    <div class="bd-msg" id="be" role="alert"></div>
+    <div id="br"></div>
+    <div id="pdw" hidden><p class="bd-k">Seus pedidos</p><div id="pd"></div></div>
+  </section>
+
+  <section id="s-fim" hidden>
+    <p class="bd-k">Sessão encerrada</p>
+    <h1 class="bd-h1">Obrigado pela corrida!</h1>
+    <p class="bd-p">Se gostou, deixe 5 estrelas para o Edgard no app da 99.</p>
+    <a class="bd-bt bd-mt" href="/">Conheça mais sobre o Edgard</a>
+  </section>
+</main>
+<script src="/bordo/bordo.js" defer></script>
+</body>
+</html>

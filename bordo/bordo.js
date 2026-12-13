@@ -1,0 +1,130 @@
+(function () {
+  var KEY = "bordo", token = "", exp = 0, timer = 0, nome = "";
+  function $(id) { return document.getElementById(id); }
+  function show(id) {
+    ["s-load", "s-off", "s-cad", "s-menu", "s-mus", "s-fim"].forEach(function (s) { $(s).hidden = s !== id; });
+    window.scrollTo(0, 0);
+  }
+  function saveSess() { try { localStorage.setItem(KEY, JSON.stringify({ t: token, e: exp, n: nome })); } catch (e) {} }
+  function clearSess() { token = ""; exp = 0; try { localStorage.removeItem(KEY); } catch (e) {} clearInterval(timer); }
+  function api(method, body) {
+    return fetch("/api/bordo", {
+      method: method,
+      headers: { "Content-Type": "application/json", "X-Bordo": token },
+      body: body ? JSON.stringify(body) : undefined,
+      cache: "no-store"
+    }).then(function (r) {
+      return r.json().then(function (j) { if (!r.ok) { var e = new Error(j.error || "Erro"); e.status = r.status; throw e; } return j; });
+    });
+  }
+  function fmt(ms) {
+    var s = Math.max(0, Math.floor(ms / 1000)), m = Math.floor(s / 60), x = s % 60;
+    return (m < 10 ? "0" : "") + m + ":" + (x < 10 ? "0" : "") + x;
+  }
+  function tick() {
+    var left = exp - Date.now();
+    $("tm1").textContent = fmt(left); $("tm2").textContent = fmt(left);
+    if (left <= 0) { clearSess(); $("fe").textContent = "Sua sessão terminou. Faça o cadastro de novo para continuar."; show("s-cad"); }
+  }
+  function startTimer() { clearInterval(timer); tick(); timer = setInterval(tick, 1000); }
+
+  function menu(info) {
+    $("ola").textContent = "Olá, " + nome + ".";
+    if (info && info.sessao) { $("pr").textContent = info.sessao.pedidos; renderPed(info.sessao.ped); }
+    var w = info && info.wifi;
+    $("wf").hidden = !(w && w.nome);
+    if (w && w.nome) { $("wfn").textContent = "Rede: " + w.nome; $("wfs").textContent = w.senha ? w.senha : "sem senha"; $("wfc").hidden = !w.senha; }
+    startTimer(); show("s-menu");
+  }
+  function renderPed(list) {
+    var box = $("pd"); box.textContent = "";
+    $("pdw").hidden = !list.length;
+    list.forEach(function (p) {
+      var d = document.createElement("div"); d.className = "bd-ped";
+      d.appendChild(document.createTextNode(p.nome + " "));
+      var s = document.createElement("span"); s.textContent = p.artista; d.appendChild(s);
+      box.appendChild(d);
+    });
+  }
+
+  // ---------- cadastro ----------
+  $("fc").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var e = $("fe"), b = $("fb"); e.textContent = "";
+    if ($("fn").value.trim().length < 2) { e.textContent = "Informe seu nome."; return; }
+    if (!$("fa").checked) { e.textContent = "Marque a caixa da política de privacidade para continuar."; return; }
+    b.disabled = true; b.textContent = "Liberando…";
+    token = "";
+    api("POST", { acao: "entrar", nome: $("fn").value, whatsapp: $("fw").value, aceite: $("fa").checked, marketing: $("fm").checked })
+      .then(function (j) { token = j.token; exp = j.exp; nome = j.nome; saveSess(); return api("GET").then(menu); })
+      .catch(function (er) { e.textContent = er.message; })
+      .then(function () { b.disabled = false; b.textContent = "Liberar acesso"; });
+  });
+
+  // ---------- navegação ----------
+  $("go-mus").addEventListener("click", function () { show("s-mus"); });
+  $("volta").addEventListener("click", function () { show("s-menu"); });
+  $("sai").addEventListener("click", function () {
+    var b = this; b.disabled = true;
+    api("POST", { acao: "sair" }).catch(function () {}).then(function () { clearSess(); b.disabled = false; show("s-fim"); });
+  });
+  $("wfc").addEventListener("click", function () {
+    var b = this, t = $("wfs").textContent;
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { b.textContent = "Copiada"; }).catch(function () { b.textContent = "Toque e segure a senha para copiar"; });
+  });
+
+  // ---------- música ----------
+  function buscar() {
+    var q = $("bq").value.trim(), r = $("br"), e = $("be"), g = $("bg");
+    e.textContent = "";
+    if (q.length < 2) return;
+    g.disabled = true; r.textContent = "Buscando…";
+    api("POST", { acao: "buscar", q: q }).then(function (x) {
+      r.textContent = "";
+      if (!x.itens.length) { r.textContent = "Nada encontrado."; return; }
+      x.itens.forEach(function (m) {
+        var d = document.createElement("div"); d.className = "bd-rs";
+        var im = document.createElement("img"); im.alt = ""; im.width = 52; im.height = 52;
+        if (m.img && m.img.indexOf("https://i.scdn.co/") === 0) im.src = m.img;
+        var t = document.createElement("div");
+        var n = document.createElement("b"); n.textContent = m.nome;
+        var a = document.createElement("span"); a.textContent = m.artista;
+        t.appendChild(n); t.appendChild(a);
+        var btn = document.createElement("button"); btn.type = "button"; btn.className = "bd-gh"; btn.textContent = "Pedir";
+        btn.addEventListener("click", function () {
+          btn.disabled = true; e.textContent = "";
+          api("POST", { acao: "pedir", uri: m.uri, nome: m.nome, artista: m.artista })
+            .then(function (j) { btn.textContent = "Pedido ✓"; $("pr").textContent = j.pedidos; renderPed(j.ped); })
+            .catch(function (er) { e.textContent = er.message; btn.disabled = false; if (er.status === 401) { clearSess(); show("s-cad"); $("fe").textContent = er.message; } });
+        });
+        d.appendChild(im); d.appendChild(t); d.appendChild(btn); r.appendChild(d);
+      });
+    }).catch(function (er) {
+      r.textContent = ""; e.textContent = er.message;
+      if (er.status === 401) { clearSess(); show("s-cad"); $("fe").textContent = er.message; }
+    }).then(function () { g.disabled = false; });
+  }
+  $("bg").addEventListener("click", buscar);
+  $("bq").addEventListener("keydown", function (ev) { if (ev.key === "Enter") buscar(); });
+
+  // ---------- início ----------
+  function start() {
+    try {
+      var s = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (s && s.t && s.e > Date.now()) { token = s.t; exp = s.e; nome = s.n || ""; }
+    } catch (e) {}
+    api("GET").then(function (j) {
+      if (token && j.sessao) { menu(j); return; }
+      clearSess();
+      show(j.ligada ? "s-cad" : "s-off");
+    }).catch(function () { show("s-off"); });
+  }
+  // contagem de visitas (sem cookie e sem IP), uma vez por sessão do navegador
+  try {
+    if (!sessionStorage.getItem("visita-ok")) {
+      sessionStorage.setItem("visita-ok", "1");
+      fetch("/api/visita", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ o: location.search.indexOf("o=qr") >= 0 ? "qr" : "" }), keepalive: true });
+    }
+  } catch (e) {}
+  start();
+})();

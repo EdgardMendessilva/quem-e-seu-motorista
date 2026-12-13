@@ -1,0 +1,43 @@
+/* Página do passageiro (/bordo). Usa as variáveis e fontes de /style.css */
+[hidden]{display:none!important}
+.bd{background:var(--bg);color:var(--txt);font-family:var(--body)}
+.bd-w{max-width:480px;margin:0 auto;padding:40px 22px 64px;min-height:100dvh;display:flex;flex-direction:column;gap:16px}
+.bd section{display:flex;flex-direction:column;gap:16px}
+.bd-k{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc-t)}
+.bd-h1{font-family:var(--disp);font-weight:700;font-size:38px;line-height:1.05;letter-spacing:-.01em;margin:0}
+.bd-h2{font-family:var(--disp);font-weight:700;font-size:30px;line-height:1.1;margin:0}
+.bd-p{font-size:16px;line-height:24px;color:var(--mut);margin:0}
+.bd-form{display:flex;flex-direction:column;gap:16px}
+.bd-lbl{display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:500}
+.bd-in{display:block;width:100%;height:52px;border:0;border-radius:14px;background:var(--panel2);color:var(--txt);padding:0 16px;font:400 16px var(--body)}
+.bd-in::placeholder{color:var(--mut)}
+.bd-ck{display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:20px;color:var(--mut)}
+.bd-ck input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--acc)}
+.bd-ck a{color:var(--link)}
+.bd-bt,.bd-gh,.bd-back{display:flex;align-items:center;justify-content:center;border:0;cursor:pointer;font:600 16px var(--body);text-decoration:none;border-radius:14px;transition:transform .1s}
+.bd-bt{height:54px;background:var(--acc);color:var(--on-acc)}
+.bd-gh{height:46px;background:var(--panel2);color:var(--txt);font-size:14px;padding:0 16px}
+.bd-back{align-self:flex-start;height:44px;background:transparent;color:var(--mut);font-size:14px;padding:0}
+.bd-bt:active,.bd-gh:active,.bd-card:active{transform:scale(.99)}
+.bd-bt:disabled,.bd-gh:disabled{opacity:.55;cursor:default}
+.bd button:focus-visible,.bd a:focus-visible,.bd-in:focus-visible,.bd-ck input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.bd-mt{margin-top:8px}
+.bd-msg{min-height:20px;font-size:14px;color:var(--err)}
+.bd-chip{display:inline-flex;align-self:flex-start;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:var(--panel2);font-size:13px;color:var(--txt)}
+.bd-chip i{width:8px;height:8px;border-radius:50%;background:var(--acc);display:block}
+.bd-card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;text-align:left;border:0;border-radius:18px;background:var(--panel);padding:18px;color:var(--txt);font-family:var(--body);cursor:pointer}
+.bd-card b{font-size:18px;font-weight:600}
+.bd-card span{font-size:14px;color:var(--mut)}
+.bd-card .bd-gh{margin-top:10px}
+.bd-mono{font-family:var(--mono);font-size:20px;color:var(--txt)!important;letter-spacing:.04em}
+.bd-srch{display:block}
+.bd-rs{display:grid;grid-template-columns:52px 1fr;gap:6px 14px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.bd-rs:first-child{border-top:0}
+.bd-rs img{width:52px;height:52px;border-radius:10px;background:var(--panel2);object-fit:cover;display:block;border:0}
+.bd-rs b{display:block;font-size:15px;line-height:20px;font-weight:600}
+.bd-rs span{display:block;font-size:13px;color:var(--mut);margin-top:2px}
+.bd-rs .bd-gh{grid-column:2;justify-self:start;height:40px;background:var(--acc);color:var(--on-acc);font-size:14px;padding:0 22px}
+.bd-ped{padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.bd-ped:first-child{border-top:0}
+.bd-ped span{color:var(--mut)}
+@media (prefers-reduced-motion:reduce){.bd-bt,.bd-gh,.bd-card{transition:none}}

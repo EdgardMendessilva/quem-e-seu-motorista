@@ -1,6 +1,7 @@
 // Cloudflare Pages Function — Rádio do motorista (Spotify).
 // Tudo exige o cabeçalho X-Admin-Key. Por enquanto é só para o painel do Edgard.
 import { configurado, urlLogin, estado, buscar, tocar, desconectar } from "../_lib/radio.js";
+import { painel, ligar, encerrar, contatos, apagarContato, salvarWifi } from "../_lib/bordo.js";
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
@@ -25,6 +26,8 @@ export async function onRequestGet({ request, env }) {
   const u = new URL(request.url);
   const acao = u.searchParams.get("acao");
   if (acao === "estado") return json(await estado(env));
+  if (acao === "painel") return json(await painel(env));
+  if (acao === "contatos") return json(await contatos(env));
   if (acao === "buscar") {
     const q = (u.searchParams.get("q") || "").trim().slice(0, 100);
     if (q.length < 2) return json({ error: "Digite ao menos 2 letras" }, 400);
@@ -42,6 +45,13 @@ export async function onRequestPost({ request, env }) {
   const u = new URL(request.url);
   if (b.acao === "login") return json({ url: await urlLogin(env, u.origin) });
   if (b.acao === "desconectar") return json(await desconectar(env));
+  if (b.acao === "ligar" || b.acao === "desligar") return json(await ligar(env, b.acao === "ligar"));
+  if (b.acao === "encerrar") return json(await encerrar(env));
+  if (b.acao === "wifi") return json(await salvarWifi(env, b.nome, b.senha));
+  if (b.acao === "apagar_contato") {
+    const r = await apagarContato(env, String(b.tel || ""));
+    return r.erro ? json({ error: r.erro }, r.status || 400) : json(r);
+  }
   if (b.acao === "tocar") {
     const r = await tocar(env, String(b.uri || ""), b.modo === "agora" ? "agora" : "fila");
     return r.erro ? json({ error: r.erro }, r.status === 404 ? 404 : r.status === 400 ? 400 : 502) : json(r);

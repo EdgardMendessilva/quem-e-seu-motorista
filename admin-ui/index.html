@@ -31,11 +31,24 @@
   <div id="panel" hidden>
     <nav class="tabs" aria-label="Seções">
       <button type="button" data-tab="radio" aria-selected="true">Rádio</button>
+      <button type="button" data-tab="contatos" aria-selected="false">Contatos</button>
       <button type="button" data-tab="acessos" aria-selected="false">Acessos</button>
       <button type="button" data-tab="conteudo" aria-selected="false">Conteúdo</button>
     </nav>
 
     <section id="t-radio" class="tp">
+      <div class="cd">
+        <div class="rh"><h2>Passageiros</h2><button type="button" id="rdt" class="bt">Ligar</button></div>
+        <p class="stt" id="rds">Verificando...</p>
+        <button type="button" id="rde" class="mt" hidden>Encerrar sessão atual</button>
+      </div>
+      <div class="cd">
+        <h2>Wi-Fi do carro</h2>
+        <p class="stt">Aparece só para quem se cadastra e está com a sessão ativa.</p>
+        <input id="wfn" class="in" type="text" placeholder="Nome da rede" autocomplete="off" aria-label="Nome da rede Wi-Fi">
+        <input id="wfs" class="in" type="text" placeholder="Senha" autocomplete="off" aria-label="Senha do Wi-Fi">
+        <div class="btrow"><button type="button" id="wfb" class="bt">Salvar Wi-Fi</button><span class="stt" id="wfm" role="status"></span></div>
+      </div>
       <div class="cd">
         <div class="rh">
           <h2>Rádio do motorista</h2>
@@ -52,6 +65,15 @@
         </div>
         <button type="button" id="spg" class="bt wide">Buscar</button>
         <div id="spr" class="rs-list"></div>
+      </div>
+    </section>
+
+    <section id="t-contatos" class="tp" hidden>
+      <div class="cd">
+        <h2>Contatos</h2>
+        <p class="stt" id="cts">Carregando…</p>
+        <div class="btrow"><button type="button" id="ctc">Copiar lista (CSV)</button></div>
+        <div id="ctl" class="ctl"></div>
       </div>
     </section>
 

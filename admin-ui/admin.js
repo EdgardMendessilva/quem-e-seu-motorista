@@ -191,6 +191,61 @@
   document.getElementById("spg").addEventListener("click", rdBuscar);
   document.getElementById("spq").addEventListener("keydown", function (e) { if (e.key === "Enter") rdBuscar(); });
 
+  var ligada = false, contatos = [];
+  function rdPainel() {
+    var t = document.getElementById("rdt"), s = document.getElementById("rds"), e = document.getElementById("rde");
+    rd("GET", "?acao=painel").then(function (x) {
+      ligada = x.ligada; t.textContent = ligada ? "Desligar" : "Ligar"; t.className = ligada ? "" : "bt";
+      if (!ligada) s.textContent = "Desligada. Ninguém consegue pedir músicas.";
+      else if (!x.sessao) s.textContent = "Ligada (desliga sozinha em 14 h). Nenhum passageiro cadastrado agora.";
+      else s.textContent = "Ligada. " + x.sessao.nome + " está a bordo: " + Math.ceil(x.sessao.restante / 60000) + " min restantes, " + x.sessao.pedidos + " pedidos restantes.";
+      e.hidden = !x.sessao;
+      if (x.wifi) { document.getElementById("wfn").value = x.wifi.nome; document.getElementById("wfs").value = x.wifi.senha; }
+    }).catch(function (er) { s.textContent = er.message; });
+  }
+  document.getElementById("rdt").addEventListener("click", function () {
+    var b = this; b.disabled = true;
+    rd("POST", "", { acao: ligada ? "desligar" : "ligar" }).then(rdPainel).catch(function (er) { alert(er.message); }).then(function () { b.disabled = false; });
+  });
+  document.getElementById("rde").addEventListener("click", function () {
+    rd("POST", "", { acao: "encerrar" }).then(rdPainel).catch(function (er) { alert(er.message); });
+  });
+  document.getElementById("wfb").addEventListener("click", function () {
+    var b = this, m = document.getElementById("wfm"); b.disabled = true; m.textContent = "Salvando...";
+    rd("POST", "", { acao: "wifi", nome: document.getElementById("wfn").value, senha: document.getElementById("wfs").value })
+      .then(function () { m.textContent = "Salvo."; }).catch(function (er) { m.textContent = er.message; }).then(function () { b.disabled = false; });
+  });
+  function fmtTel(t) { var d = t.slice(2); return "(" + d.slice(0, 2) + ") " + d.slice(2, 7) + "-" + d.slice(7); }
+  function ctLoad() {
+    var s = document.getElementById("cts"), l = document.getElementById("ctl");
+    rd("GET", "?acao=contatos").then(function (x) {
+      contatos = x.itens; l.textContent = "";
+      var mk = x.itens.filter(function (c) { return c.mk; }).length;
+      s.textContent = x.itens.length + " contatos, " + mk + " aceitam receber ofertas.";
+      x.itens.forEach(function (c) {
+        var d = document.createElement("div"); d.className = "ct";
+        var n = document.createElement("b"); n.textContent = c.nome;
+        var p = document.createElement("span"); p.textContent = fmtTel(c.tel) + (c.mk ? " · aceita ofertas" : " · sem ofertas") + " · " + c.n + (c.n === 1 ? " corrida" : " corridas") + " · " + new Date(c.t2).toLocaleDateString("pt-BR");
+        var ac = document.createElement("div"); ac.className = "acts";
+        var w = document.createElement("a"); w.href = "https://wa.me/" + c.tel; w.target = "_blank"; w.rel = "noopener"; w.textContent = "WhatsApp"; w.className = "lk";
+        var a = document.createElement("button"); a.type = "button"; a.textContent = "Apagar";
+        a.addEventListener("click", function () {
+          if (!confirm("Apagar " + c.nome + " da lista? Não dá para desfazer.")) return;
+          rd("POST", "", { acao: "apagar_contato", tel: c.tel }).then(ctLoad).catch(function (er) { alert(er.message); });
+        });
+        ac.appendChild(w); ac.appendChild(a);
+        d.appendChild(n); d.appendChild(p); d.appendChild(ac); l.appendChild(d);
+      });
+    }).catch(function (er) { s.textContent = er.message; });
+  }
+  document.getElementById("ctc").addEventListener("click", function () {
+    var b = this;
+    var csv = "nome;whatsapp;aceita_ofertas;corridas;ultimo_uso\n" + contatos.map(function (c) {
+      return [c.nome.replace(/;/g, ","), c.tel, c.mk ? "sim" : "nao", c.n, new Date(c.t2).toISOString().slice(0, 10)].join(";");
+    }).join("\n");
+    (navigator.clipboard ? navigator.clipboard.writeText(csv) : Promise.reject()).then(function () { b.textContent = "Copiado"; }).catch(function () { b.textContent = "Não foi possível copiar"; });
+  });
+
   Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function (b) {
     b.addEventListener("click", function () {
       Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function (x) { x.setAttribute("aria-selected", x === b ? "true" : "false"); });
@@ -202,7 +257,7 @@
     ev.preventDefault();
     key = document.getElementById("key").value;
     lm.textContent = "Entrando...";
-    load().then(function () { lf.hidden = true; cvInfo(); thLoad(); acLoad(); rdLoad(); })
+    load().then(function () { lf.hidden = true; cvInfo(); thLoad(); acLoad(); rdLoad(); rdPainel(); ctLoad(); })
       .catch(function (e) { lm.textContent = e.message; lm.className = "msg err"; });
   });
 })();
