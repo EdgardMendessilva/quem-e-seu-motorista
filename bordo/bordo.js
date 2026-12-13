@@ -72,6 +72,13 @@
       .then(function () { b.disabled = false; b.textContent = "Liberar acesso"; });
   });
 
+  if (/Android/i.test(navigator.userAgent)) $("wfa").hidden = false;
+  $("wfa").addEventListener("click", function () {
+    var t = $("wfs").textContent;
+    var go = function () { location.href = "intent:#Intent;action=android.settings.WIFI_SETTINGS;end"; };
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(go, go); else go();
+  });
+
   // ---------- navegação ----------
   $("go-mus").addEventListener("click", function () { show("s-mus"); });
   $("volta").addEventListener("click", function () { show("s-menu"); });
