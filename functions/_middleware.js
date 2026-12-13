@@ -63,7 +63,7 @@ async function serveAsset(env, url, assetPath) {
   h.set("Referrer-Policy", "no-referrer");
   h.set("X-Frame-Options", "DENY");
   h.set("Content-Security-Policy",
-    "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
+    "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://i.scdn.co data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
   return new Response(r.body, { status: r.status, headers: h });
 }
 
@@ -81,7 +81,7 @@ export async function onRequest({ request, env, next }) {
     }
     if (p === base + "/spotify") return retorno(env, url);
     if (p === base + "/admin.js") return serveAsset(env, url, "/admin-ui/admin.js");
-    const PWA = { "/pwa.js": "pwa.js", "/sw.js": "sw.js", "/manifest.webmanifest": "manifest.webmanifest",
+    const PWA = { "/admin.css": "admin.css", "/pwa.js": "pwa.js", "/sw.js": "sw.js", "/manifest.webmanifest": "manifest.webmanifest",
       "/icon-180.png": "icon-180.png", "/icon-192.png": "icon-192.png", "/icon-512.png": "icon-512.png" };
     const f = PWA[p.slice(base.length)];
     if (p.startsWith(base + "/") && f) return serveAsset(env, url, "/admin-ui/" + f);

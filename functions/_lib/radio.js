@@ -93,6 +93,7 @@ export async function buscar(env, q) {
   if (r.status !== 200) return { erro: msgErro(r), status: r.status };
   const itens = ((r.j.tracks && r.j.tracks.items) || []).map((t) => ({
     uri: t.uri, nome: t.name, artista: (t.artists || []).map((a) => a.name).join(", "),
+    img: (t.album && t.album.images && t.album.images.length ? t.album.images[t.album.images.length - 1].url : ""),
   }));
   return { itens };
 }

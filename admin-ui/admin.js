@@ -105,13 +105,21 @@
     fetch("/api/visita", { headers: { "X-Admin-Key": key }, cache: "no-store" })
       .then(function (r) { return r.json().then(function (x) { if (!r.ok) throw new Error(x.error || "Erro"); return x; }); })
       .then(function (x) {
-        s.textContent = "Total: " + x.total_v + " acessos, " + x.total_q + " pelo QR Code (contagem aproximada, a partir de hoje).";
+        s.textContent = "";
+        [[x.total_v, "acessos no total"], [x.total_q, "pelo QR Code"]].forEach(function (t) {
+          var d = document.createElement("div"); d.className = "tile";
+          var n = document.createElement("strong"); n.textContent = t[0];
+          var p = document.createElement("span"); p.textContent = t[1];
+          d.appendChild(n); d.appendChild(p); s.appendChild(d);
+        });
         l.textContent = "";
+        var max = Math.max.apply(null, x.dias.map(function (d) { return d.v; }).concat([1]));
         x.dias.forEach(function (d) {
-          var p = document.createElement("p");
-          p.className = "hint";
-          p.textContent = d.d.split("-").reverse().join("/") + ": " + d.v + " acessos, " + d.q + " pelo QR";
-          l.appendChild(p);
+          var row = document.createElement("div"); row.className = "dia";
+          var a = document.createElement("span"); a.textContent = d.d.split("-").reverse().slice(0, 2).join("/");
+          var tr = document.createElement("div"); var f = document.createElement("i"); f.style.width = Math.round(d.v / max * 100) + "%"; tr.appendChild(f);
+          var v = document.createElement("b"); v.textContent = d.v;
+          row.appendChild(a); row.appendChild(tr); row.appendChild(v); l.appendChild(row);
         });
       }).catch(function () { s.textContent = "Não foi possível carregar."; });
   }
@@ -126,13 +134,21 @@
     });
   }
   function rdLoad() {
-    var s = document.getElementById("sps"), c = document.getElementById("spc"), b = document.getElementById("spb");
-    var vindo = location.search.indexOf("sp=erro") >= 0 ? "A conexão com o Spotify falhou. Tente de novo. " : "";
+    var s = document.getElementById("sps"), c = document.getElementById("spc"), b = document.getElementById("spb"), dv = document.getElementById("spd");
+    var falhou = location.search.indexOf("sp=erro") >= 0 ? "A conexão falhou. Tente de novo. " : "";
+    dv.textContent = "";
     rd("GET", "?acao=estado").then(function (x) {
-      if (!x.conectado) { s.textContent = vindo + "Spotify não conectado."; c.hidden = false; c.textContent = "Conectar Spotify"; b.hidden = true; return; }
-      var ap = x.aparelhos.map(function (a) { return a.nome + (a.tipo ? " [" + a.tipo + "]" : "") + (a.ativo ? " (ativo)" : ""); }).join(", ");
-      s.textContent = vindo + "Spotify conectado. " + (ap ? "Aparelhos: " + ap + "." : "Nenhum aparelho aberto: abra o Spotify no celular.") + (x.aviso ? " Aviso: " + x.aviso : "");
+      if (!x.conectado) { s.textContent = falhou + "Conecte a sua conta Premium para tocar músicas no carro."; c.hidden = false; b.hidden = true; return; }
       c.hidden = true; b.hidden = false;
+      if (!x.aparelhos.length) { s.textContent = "Conectado. Abra o Spotify no celular e toque uma música para ele aparecer aqui."; }
+      else { s.textContent = "Conectado. A música toca no aparelho ativo, ou no celular."; }
+      x.aparelhos.forEach(function (a) {
+        var d = document.createElement("span"); d.className = "dvc" + (a.ativo ? " on" : "");
+        d.appendChild(document.createTextNode(a.nome));
+        if (a.tipo) { var e = document.createElement("em"); e.textContent = a.tipo === "Smartphone" ? "celular" : a.tipo.toLowerCase(); d.appendChild(e); }
+        dv.appendChild(d);
+      });
+      if (x.aviso) { var w = document.createElement("p"); w.className = "stt"; w.textContent = x.aviso; dv.appendChild(w); }
     }).catch(function (e) { s.textContent = e.message; });
   }
   document.getElementById("spc").addEventListener("click", function () {
@@ -148,27 +164,39 @@
       r.textContent = "";
       if (!x.itens.length) { r.textContent = "Nada encontrado."; return; }
       x.itens.forEach(function (m) {
-        var d = document.createElement("div"); d.className = "cm";
+        var d = document.createElement("div"); d.className = "rs";
+        var im = document.createElement("img"); im.className = "cv"; im.alt = ""; im.width = 52; im.height = 52;
+        if (m.img && m.img.indexOf("https://i.scdn.co/") === 0) im.src = m.img;
+        var t = document.createElement("div");
         var n = document.createElement("b"); n.textContent = m.nome;
-        var p = document.createElement("p"); p.textContent = m.artista;
-        d.appendChild(n); d.appendChild(p);
-        [["Tocar agora", "agora"], ["Na fila", "fila"]].forEach(function (o) {
+        var p = document.createElement("span"); p.textContent = m.artista;
+        t.appendChild(n); t.appendChild(p);
+        var ac = document.createElement("div"); ac.className = "acts";
+        [["Tocar agora", "agora", "bt"], ["Na fila", "fila", ""]].forEach(function (o) {
           var btn = document.createElement("button");
-          btn.type = "button"; btn.className = "mt"; btn.textContent = o[0];
+          btn.type = "button"; btn.className = o[2]; btn.textContent = o[0];
           btn.addEventListener("click", function () {
             btn.disabled = true;
             rd("POST", "", { acao: "tocar", uri: m.uri, modo: o[1] })
-              .then(function () { btn.textContent = o[1] === "agora" ? "Tocando" : "Na fila"; })
+              .then(function () { btn.textContent = o[1] === "agora" ? "Tocando" : "Na fila ✓"; })
               .catch(function (e) { alert(e.message); btn.disabled = false; });
           });
-          d.appendChild(btn); d.appendChild(document.createTextNode(" "));
+          ac.appendChild(btn);
         });
+        d.appendChild(im); d.appendChild(t); d.appendChild(ac);
         r.appendChild(d);
       });
     }).catch(function (e) { r.textContent = e.message; }).then(function () { g.disabled = false; });
   }
   document.getElementById("spg").addEventListener("click", rdBuscar);
   document.getElementById("spq").addEventListener("keydown", function (e) { if (e.key === "Enter") rdBuscar(); });
+
+  Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function (b) {
+    b.addEventListener("click", function () {
+      Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function (x) { x.setAttribute("aria-selected", x === b ? "true" : "false"); });
+      Array.prototype.forEach.call(document.querySelectorAll(".tp"), function (s) { s.hidden = s.id !== "t-" + b.getAttribute("data-tab"); });
+    });
+  });
 
   lf.addEventListener("submit", function (ev) {
     ev.preventDefault();

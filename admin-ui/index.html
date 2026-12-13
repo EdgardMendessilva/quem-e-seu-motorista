@@ -8,45 +8,81 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Moderação">
-<title>Moderação</title>
+<meta name="apple-mobile-web-app-title" content="Painel">
+<title>Painel do Edgard</title>
 <script src="/boot.js"></script>
 <link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="admin.css">
 </head>
-<body>
-<main class="wrap">
-  <h1>Moderação de comentários</h1>
-  <form id="lf" class="card" novalidate>
-    <input id="key" type="password" placeholder="Chave de administrador" autocomplete="current-password" required>
-    <button type="submit">Entrar</button>
+<body class="ad">
+<main class="ap">
+  <header class="ap-top">
+    <div><p class="ap-k">Painel</p><h1>Edgard Mendes</h1></div>
+  </header>
+
+  <form id="lf" class="cd ap-login" novalidate>
+    <h2>Entrar</h2>
+    <p class="sub">Use a chave de administrador.</p>
+    <input id="key" class="in" type="password" placeholder="Chave de administrador" autocomplete="current-password" required>
+    <button type="submit" class="bt">Entrar</button>
     <div class="msg" id="lm" role="status"></div>
   </form>
+
   <div id="panel" hidden>
-    <section class="card"><h2>Currículo (PDF)</h2>
-      <p class="hint" id="cvs">Verificando...</p>
-      <input id="cvf" type="file" accept="application/pdf">
-      <button type="button" id="cvu" class="mt">Enviar / substituir</button>
-      <button type="button" id="cvd" class="mt" hidden>Apagar</button>
-    </section>
-    <section class="card"><h2>Tema inicial do site</h2>
-      <p class="hint">Como a página abre para quem chega pelo QR. O visitante ainda pode trocar no botão.</p>
-      <label><input type="radio" name="th" value="dark" checked> Escuro (padrão)</label><br>
-      <label><input type="radio" name="th" value="light"> Claro</label><br>
-      <button type="button" id="ths" class="mt">Salvar tema</button>
-      <span class="hint" id="thm" role="status"></span>
-    </section>
-    <section class="card"><h2>Rádio (Spotify)</h2>
-      <p class="hint" id="sps">Verificando...</p>
-      <button type="button" id="spc" class="mt" hidden>Conectar Spotify</button>
-      <div id="spb" hidden>
-        <input id="spq" type="search" placeholder="Buscar música ou artista" autocomplete="off">
-        <button type="button" id="spg" class="mt">Buscar</button>
-        <div id="spr"></div>
+    <nav class="tabs" aria-label="Seções">
+      <button type="button" data-tab="radio" aria-selected="true">Rádio</button>
+      <button type="button" data-tab="acessos" aria-selected="false">Acessos</button>
+      <button type="button" data-tab="conteudo" aria-selected="false">Conteúdo</button>
+    </nav>
+
+    <section id="t-radio" class="tp">
+      <div class="cd">
+        <div class="rh">
+          <h2>Rádio do motorista</h2>
+          <span class="sp-tag"><i aria-hidden="true"></i>Spotify</span>
+        </div>
+        <p class="stt" id="sps">Verificando...</p>
+        <div class="dvs" id="spd"></div>
+        <button type="button" id="spc" class="bt" hidden>Conectar Spotify</button>
+      </div>
+      <div class="cd" id="spb" hidden>
+        <div class="srch">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input id="spq" class="in" type="search" placeholder="Buscar música ou artista" autocomplete="off" aria-label="Buscar música ou artista">
+        </div>
+        <button type="button" id="spg" class="bt wide">Buscar</button>
+        <div id="spr" class="rs-list"></div>
       </div>
     </section>
-    <section class="card"><h2>Acessos</h2><p class="hint" id="acs">Carregando…</p><div id="acl"></div></section>
-    <section class="card"><h2>Aguardando aprovação</h2><div id="pend"></div></section>
-    <section class="card"><h2>Publicados</h2><div id="appr"></div></section>
+
+    <section id="t-acessos" class="tp" hidden>
+      <div class="cd">
+        <h2>Acessos</h2>
+        <div class="tiles" id="acs"><p class="stt">Carregando…</p></div>
+        <div id="acl" class="dias"></div>
+      </div>
+    </section>
+
+    <section id="t-conteudo" class="tp" hidden>
+      <div class="cd"><h2>Currículo (PDF)</h2>
+        <p class="stt" id="cvs">Verificando...</p>
+        <input id="cvf" class="in file" type="file" accept="application/pdf" aria-label="Arquivo do currículo">
+        <div class="btrow">
+          <button type="button" id="cvu" class="bt">Enviar / substituir</button>
+          <button type="button" id="cvd" class="mt" hidden>Apagar</button>
+        </div>
+      </div>
+      <div class="cd"><h2>Tema inicial do site</h2>
+        <p class="stt">Como a página abre para quem chega pelo QR. O visitante ainda pode trocar no botão.</p>
+        <div class="seg" role="radiogroup" aria-label="Tema inicial">
+          <label><input type="radio" name="th" value="dark" checked><span>Escuro</span></label>
+          <label><input type="radio" name="th" value="light"><span>Claro</span></label>
+        </div>
+        <div class="btrow"><button type="button" id="ths" class="bt">Salvar tema</button><span class="stt" id="thm" role="status"></span></div>
+      </div>
+      <div class="cd"><h2>Aguardando aprovação</h2><div id="pend"></div></div>
+      <div class="cd"><h2>Publicados</h2><div id="appr"></div></div>
+    </section>
   </div>
 </main>
 <script src="admin.js" defer></script>
