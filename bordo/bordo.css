@@ -41,3 +41,7 @@
 .bd-ped:first-child{border-top:0}
 .bd-ped span{color:var(--mut)}
 @media (prefers-reduced-motion:reduce){.bd-bt,.bd-gh,.bd-card{transition:none}}
+.bd-qr{display:flex;flex-direction:column;gap:10px;margin-top:12px;align-items:flex-start}
+.bd-qr div{width:200px;max-width:100%;background:#fff;border-radius:14px;padding:6px;line-height:0}
+.bd-qr svg{width:100%;height:auto;display:block}
+.bd-qr small{font-size:13px;line-height:18px;color:var(--mut)}

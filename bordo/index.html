@@ -44,7 +44,8 @@
     <h1 class="bd-h1" id="ola">Olá.</h1>
     <p class="bd-p">Aproveite a viagem. O que você quer fazer?</p>
     <button type="button" class="bd-card" id="go-mus"><b>Música</b><span>Escolha o que toca no som do carro.</span></button>
-    <div class="bd-card" id="wf" hidden><b>Wi-Fi do carro</b><span id="wfn">—</span><span id="wfs" class="bd-mono">—</span><button type="button" class="bd-gh" id="wfc">Copiar senha</button></div>
+    <div class="bd-card" id="wf" hidden><b>Wi-Fi do carro</b><span id="wfn">—</span><span id="wfs" class="bd-mono">—</span><button type="button" class="bd-gh" id="wfc">Copiar senha</button>
+      <div id="wfq" class="bd-qr" hidden><div id="wfqi" role="img" aria-label="QR Code para conectar ao Wi-Fi"></div><small>Para conectar com um toque: escaneie este QR em outro celular, ou tire um print e abra no Google Lens (Android) ou no app Fotos (iPhone).</small></div></div>
     <a class="bd-bt bd-mt" href="/">Conheça mais sobre o Edgard</a>
     <button type="button" class="bd-gh" id="sai">Encerrar minha sessão</button>
   </section>
@@ -69,6 +70,7 @@
     <a class="bd-bt bd-mt" href="/">Conheça mais sobre o Edgard</a>
   </section>
 </main>
+<script src="/bordo/qrcode.js" defer></script>
 <script src="/bordo/bordo.js" defer></script>
 </body>
 </html>

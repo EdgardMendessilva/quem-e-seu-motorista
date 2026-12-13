@@ -33,8 +33,19 @@
     if (info && info.sessao) { $("pr").textContent = info.sessao.pedidos; renderPed(info.sessao.ped); }
     var w = info && info.wifi;
     $("wf").hidden = !(w && w.nome);
-    if (w && w.nome) { $("wfn").textContent = "Rede: " + w.nome; $("wfs").textContent = w.senha ? w.senha : "sem senha"; $("wfc").hidden = !w.senha; }
+    if (w && w.nome) { $("wfn").textContent = "Rede: " + w.nome; $("wfs").textContent = w.senha ? w.senha : "sem senha"; $("wfc").hidden = !w.senha; wifiQr(w); }
     startTimer(); show("s-menu");
+  }
+  function wifiQr(w) {
+    var box = $("wfqi"); box.textContent = "";
+    try {
+      var esc = function (s) { return String(s).replace(/([\\;,:"])/g, "\\$1"); };
+      var q = qrcode(0, "M");
+      q.addData("WIFI:T:" + (w.senha ? "WPA" : "nopass") + ";S:" + esc(w.nome) + ";" + (w.senha ? "P:" + esc(w.senha) + ";" : "") + ";");
+      q.make();
+      box.innerHTML = q.createSvgTag({ cellSize: 6, margin: 4, scalable: true });
+      $("wfq").hidden = false;
+    } catch (e) { $("wfq").hidden = true; }
   }
   function renderPed(list) {
     var box = $("pd"); box.textContent = "";
