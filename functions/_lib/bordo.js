@@ -120,7 +120,7 @@ export async function painel(env) {
   const ligada = !!(await env.COMMENTS.get("rd:on"));
   const tok = await env.COMMENTS.get("rd:atual");
   const r = tok ? await carregar(env, tok) : null;
-  return { ligada, sessao: r ? resumo(r.s) : null, wifi: await lerWifi(env), tv: await tvUrl(env), tvext: await lerExt(env) };
+  return { ligada, sessao: r ? resumo(r.s) : null, wifi: await lerWifi(env), tv: await tvUrl(env), tvext: await lerExt(env), aviso: await lerAviso(env) };
 }
 export async function salvarWifi(env, nome, senha) {
   nome = limpa(nome, 64); senha = limpa(senha, 64);
@@ -248,3 +248,25 @@ export async function salvarTvExt(env, base, u, p) {
   await env.COMMENTS.put("tv:ext", JSON.stringify({ base, u, p, t: agora() }));
   return { ok: true };
 }
+
+// ---------- aviso no celular do Edgard (ntfy.sh) ----------
+const TOPICO = /^[A-Za-z0-9_-]{12,64}$/;
+export async function avisar(env, titulo, texto) {
+  const t = await env.COMMENTS.get("ntfy:topic");
+  if (!t || !TOPICO.test(t)) return false;
+  try {
+    const r = await fetch("https://ntfy.sh/" + t, {
+      method: "POST", body: texto, signal: AbortSignal.timeout(4000),
+      headers: { Title: titulo, Priority: "high", Tags: "car" },
+    });
+    return r.ok;
+  } catch { return false; }
+}
+export async function salvarAviso(env, topico) {
+  topico = String(topico || "").trim();
+  if (!topico) { await env.COMMENTS.delete("ntfy:topic"); return { ok: true }; }
+  if (!TOPICO.test(topico)) return { erro: "Use de 12 a 64 letras, números, - ou _ (sem espaços).", status: 400 };
+  await env.COMMENTS.put("ntfy:topic", topico);
+  return { ok: true };
+}
+export const lerAviso = async (env) => (await env.COMMENTS.get("ntfy:topic")) || "";
