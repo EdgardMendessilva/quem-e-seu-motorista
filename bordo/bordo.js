@@ -2,7 +2,7 @@
   var KEY = "bordo", token = "", exp = 0, timer = 0, nome = "";
   function $(id) { return document.getElementById(id); }
   function show(id) {
-    ["s-load", "s-off", "s-cad", "s-menu", "s-wf", "s-tv", "s-tvx", "s-mus", "s-fim"].forEach(function (s) { $(s).hidden = s !== id; });
+    ["s-load", "s-off", "s-cad", "s-menu", "s-wf", "s-tv", "s-mus", "s-fim"].forEach(function (s) { $(s).hidden = s !== id; });
     window.scrollTo(0, 0);
   }
   function saveSess() { try { localStorage.setItem(KEY, JSON.stringify({ t: token, e: exp, n: nome })); } catch (e) {} }
@@ -23,14 +23,14 @@
   }
   function tick() {
     var left = exp - Date.now();
-    $("tm1").textContent = fmt(left); $("tm2").textContent = fmt(left); $("tm3").textContent = fmt(left); $("tm4").textContent = fmt(left); $("tm5").textContent = fmt(left);
+    $("tm1").textContent = fmt(left); $("tm2").textContent = fmt(left); $("tm3").textContent = fmt(left); $("tm4").textContent = fmt(left);
     if (left <= 0) { try { pararTv(); } catch (e) {} clearSess(); $("fe").textContent = "Sua sessão terminou. Faça o cadastro de novo para continuar."; show("s-cad"); }
   }
   function startTimer() { clearInterval(timer); tick(); timer = setInterval(tick, 1000); }
 
-  var tvext = null;
+  var tvext = "";
   function menu(info) {
-    tvext = (info && info.tvext) || null;
+    tvext = (info && info.tvext) || "";
     $("ola").textContent = "Olá, " + nome + ".";
     if (info && info.sessao) { $("pr").textContent = info.sessao.pedidos; renderPed(info.sessao.ped); }
     var w = info && info.wifi;
@@ -122,10 +122,7 @@
     if (!box.children.length) box.textContent = "Nenhum canal encontrado.";
   }
   $("go-tv").addEventListener("click", function () {
-    if (tvext && tvext.manual) {
-      $("txu").textContent = tvext.u || "—"; $("txp").textContent = tvext.p || "—"; $("txa").href = tvext.url; show("s-tvx"); return;
-    }
-    if (tvext) { window.location.assign(tvext.url); return; }
+    if (tvext) { window.location.assign(tvext); return; }
     show("s-tv"); $("te").textContent = "";
     if (canais.length) { listarCanais(); return; }
     $("tl").textContent = "Carregando canais…";
@@ -133,13 +130,6 @@
       .catch(function (er) { $("tl").textContent = ""; $("te").textContent = er.status === 404 ? "A TV ainda não tem canais liberados. Volte daqui a pouco." : er.message; if (er.status === 401) { clearSess(); show("s-cad"); $("fe").textContent = er.message; } });
   });
   $("tq").addEventListener("input", listarCanais);
-  function copiar(btn, id, ok) {
-    var t = $(id).textContent;
-    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { btn.textContent = ok; }).catch(function () { btn.textContent = "Toque e segure para copiar"; });
-  }
-  $("txuc").addEventListener("click", function () { copiar(this, "txu", "Usuário copiado"); });
-  $("txpc").addEventListener("click", function () { copiar(this, "txp", "Senha copiada"); });
-  $("voltax").addEventListener("click", function () { show("s-menu"); });
   $("volta3").addEventListener("click", function () { pararTv(); show("s-menu"); });
 
   // ---------- navegação ----------
