@@ -24,7 +24,7 @@
   function tick() {
     var left = exp - Date.now();
     $("tm1").textContent = fmt(left); $("tm2").textContent = fmt(left); $("tm3").textContent = fmt(left); $("tm4").textContent = fmt(left);
-    if (left <= 0) { clearSess(); $("fe").textContent = "Sua sessão terminou. Faça o cadastro de novo para continuar."; show("s-cad"); }
+    if (left <= 0) { try { pararTv(); } catch (e) {} clearSess(); $("fe").textContent = "Sua sessão terminou. Faça o cadastro de novo para continuar."; show("s-cad"); }
   }
   function startTimer() { clearInterval(timer); tick(); timer = setInterval(tick, 1000); }
 
