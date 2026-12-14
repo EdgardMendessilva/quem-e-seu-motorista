@@ -34,8 +34,7 @@
     var w = info && info.wifi;
     $("wf").hidden = !(w && w.nome); $("wfno").hidden = !!(w && w.nome);
     if (w && w.nome) { $("wfn").textContent = "Rede: " + w.nome; $("wfs").textContent = w.senha ? w.senha : "sem senha"; $("wfc").hidden = !w.senha; wifiQr(w); }
-    var tvOn = !!(info && info.tv); $("go-tv").hidden = !tvOn; $("tv-off").hidden = tvOn;
-    startTimer(); show("s-menu");
+        startTimer(); show("s-menu");
   }
   function wifiQr(w) {
     var box = $("wfqi"); box.textContent = "";
@@ -125,7 +124,7 @@
     if (canais.length) { listarCanais(); return; }
     $("tl").textContent = "Carregando canais…";
     api("POST", { acao: "canais" }).then(function (x) { canais = x.itens; $("tq").hidden = false; listarCanais(); })
-      .catch(function (er) { $("tl").textContent = ""; $("te").textContent = er.message; if (er.status === 401) { clearSess(); show("s-cad"); $("fe").textContent = er.message; } });
+      .catch(function (er) { $("tl").textContent = ""; $("te").textContent = er.status === 404 ? "A TV ainda não tem canais liberados. Volte daqui a pouco." : er.message; if (er.status === 401) { clearSess(); show("s-cad"); $("fe").textContent = er.message; } });
   });
   $("tq").addEventListener("input", listarCanais);
   $("volta3").addEventListener("click", function () { pararTv(); show("s-menu"); });
