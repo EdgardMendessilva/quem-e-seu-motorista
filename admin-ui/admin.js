@@ -243,26 +243,37 @@
   });
   function fmtTel(t) { var d = t.slice(2); return "(" + d.slice(0, 2) + ") " + d.slice(2, 7) + "-" + d.slice(7); }
   function ctLoad() {
+    rd("GET", "?acao=contatos").then(function (x) { contatos = x.itens; ctRender(); })
+      .catch(function (er) { document.getElementById("cts").textContent = er.message; });
+  }
+  function ctRender() {
     var s = document.getElementById("cts"), l = document.getElementById("ctl");
-    rd("GET", "?acao=contatos").then(function (x) {
-      contatos = x.itens; l.textContent = "";
-      var mk = x.itens.filter(function (c) { return c.mk; }).length;
-      s.textContent = x.itens.length + " contatos, " + mk + " aceitam receber ofertas.";
-      x.itens.forEach(function (c) {
+    {
+      l.textContent = "";
+      var mk = contatos.filter(function (c) { return c.mk; }).length;
+      s.textContent = contatos.length + " contatos, " + mk + " aceitam receber ofertas.";
+      contatos.forEach(function (c) {
         var d = document.createElement("div"); d.className = "ct";
         var n = document.createElement("b"); n.textContent = c.nome;
-        var p = document.createElement("span"); p.textContent = fmtTel(c.tel) + (c.mk ? " · aceita ofertas" : " · sem ofertas") + " · " + c.n + (c.n === 1 ? " corrida" : " corridas") + " · " + new Date(c.t2).toLocaleDateString("pt-BR");
+        var p = document.createElement("span"); p.textContent = fmtTel(c.tel) + (c.bloq ? " · BLOQUEADO" : "") + (c.mk ? " · aceita ofertas" : " · sem ofertas") + " · " + c.n + (c.n === 1 ? " corrida" : " corridas") + " · " + new Date(c.t2).toLocaleDateString("pt-BR");
         var ac = document.createElement("div"); ac.className = "acts";
         var w = document.createElement("a"); w.href = "https://wa.me/" + c.tel; w.target = "_blank"; w.rel = "noopener"; w.textContent = "WhatsApp"; w.className = "lk";
         var a = document.createElement("button"); a.type = "button"; a.textContent = "Apagar";
         a.addEventListener("click", function () {
-          if (!confirm("Apagar " + c.nome + " da lista? Não dá para desfazer.")) return;
-          rd("POST", "", { acao: "apagar_contato", tel: c.tel }).then(ctLoad).catch(function (er) { alert(er.message); });
+          if (!confirm("Apagar " + c.nome + " da lista? Não dá para desfazer. Apagar não bloqueia: a pessoa pode se cadastrar de novo.")) return;
+          rd("POST", "", { acao: "apagar_contato", tel: c.tel }).then(function () {
+            contatos = contatos.filter(function (x) { return x.tel !== c.tel; }); ctRender();
+          }).catch(function (er) { alert(er.message); });
         });
-        ac.appendChild(w); ac.appendChild(a);
+        var bl = document.createElement("button"); bl.type = "button"; bl.textContent = c.bloq ? "Desbloquear" : "Bloquear";
+        bl.addEventListener("click", function () {
+          if (!c.bloq && !confirm("Bloquear " + c.nome + "? Ela não consegue mais liberar o acesso, e a sessão atual (se for ela) é encerrada.")) return;
+          rd("POST", "", { acao: "bloquear_contato", tel: c.tel, bloquear: !c.bloq }).then(function () { c.bloq = !c.bloq; ctRender(); }).catch(function (er) { alert(er.message); });
+        });
+        ac.appendChild(w); ac.appendChild(bl); ac.appendChild(a);
         d.appendChild(n); d.appendChild(p); d.appendChild(ac); l.appendChild(d);
       });
-    }).catch(function (er) { s.textContent = er.message; });
+    }
   }
   document.getElementById("ctc").addEventListener("click", function () {
     var b = this;

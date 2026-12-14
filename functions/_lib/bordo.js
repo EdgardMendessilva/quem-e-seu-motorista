@@ -55,6 +55,8 @@ export async function entrar(env, request, b) {
   if (nome.length < 2) return { erro: "Informe seu nome.", status: 400 };
   const tel = normalizarTel(b.whatsapp);
   if (!tel) return { erro: "Informe um celular com DDD, por exemplo (11) 98888-7777.", status: 400 };
+  const ant = await env.COMMENTS.get("ct:" + tel, "json");
+  if (ant && ant.bloq) return { erro: "Acesso indisponível para este número. Fale com o motorista.", status: 403 };
   const ip = request.headers.get("CF-Connecting-IP") || "";
   const ik = "ip:" + dia() + ":" + (await hash(ip + (env.ADMIN_KEY || "")));
   const n = parseInt((await env.COMMENTS.get(ik)) || "0", 10) || 0;
@@ -63,7 +65,6 @@ export async function entrar(env, request, b) {
 
   const t = agora(), mk = b.marketing === true;
   const ck = "ct:" + tel;
-  const ant = await env.COMMENTS.get(ck, "json");
   const c = { nome, mk, aceite: "v1", t1: ant ? ant.t1 : t, t2: t, n: (ant ? ant.n : 0) + 1 };
   await env.COMMENTS.put(ck, JSON.stringify(c), {
     expirationTtl: 365 * 86400, metadata: { nome, mk, t2: t, n: c.n },
@@ -140,13 +141,37 @@ export async function encerrar(env) {
 }
 export async function contatos(env) {
   const l = await env.COMMENTS.list({ prefix: "ct:", limit: 1000 });
-  const itens = l.keys.map((k) => ({ tel: k.name.slice(3), ...(k.metadata || {}) }));
+  // a lista do KV pode demorar até 1 min para refletir exclusões: filtra pelas apagadas há pouco
+  const del = (await env.COMMENTS.get("ct:apagados", "json")) || {};
+  const itens = l.keys.filter((k) => k.name !== "ct:apagados")
+    .map((k) => ({ tel: k.name.slice(3), ...(k.metadata || {}) }))
+    .filter((c) => !(del[c.tel] && del[c.tel] >= (c.t2 || 0)));
   itens.sort((a, b) => (b.t2 || 0) - (a.t2 || 0));
   return { itens };
 }
 export async function apagarContato(env, tel) {
   if (!TEL.test(tel || "")) return { erro: "Número inválido", status: 400 };
   await env.COMMENTS.delete("ct:" + tel);
+  const del = (await env.COMMENTS.get("ct:apagados", "json")) || {};
+  const lim = agora() - 10 * 60000;
+  for (const k of Object.keys(del)) if (del[k] < lim) delete del[k];
+  del[tel] = agora();
+  await env.COMMENTS.put("ct:apagados", JSON.stringify(del), { expirationTtl: 900 });
+  return { ok: true };
+}
+export async function bloquearContato(env, tel, on) {
+  if (!TEL.test(tel || "")) return { erro: "Número inválido", status: 400 };
+  const c = await env.COMMENTS.get("ct:" + tel, "json");
+  if (!c) return { erro: "Contato não encontrado.", status: 404 };
+  c.bloq = !!on;
+  await env.COMMENTS.put("ct:" + tel, JSON.stringify(c), {
+    expirationTtl: 365 * 86400, metadata: { nome: c.nome, mk: c.mk, t2: c.t2, n: c.n, bloq: c.bloq },
+  });
+  if (on) {
+    const tok = await env.COMMENTS.get("rd:atual");
+    const sess = tok ? await env.COMMENTS.get("bs:" + tok, "json") : null;
+    if (sess && sess.tel === tel) await encerrar(env);
+  }
   return { ok: true };
 }
 
