@@ -52,7 +52,7 @@ export async function onRequestPost({ request, env }) {
     return r.erro ? json({ error: r.erro }, r.status || 400) : json(r);
   }
   if (b.acao === "tvext") {
-    const r = await salvarTvExt(env, b.url);
+    const r = await salvarTvExt(env, b.base, b.u, b.p);
     return r.erro ? json({ error: r.erro }, r.status || 400) : json(r);
   }
   if (b.acao === "wifi") return json(await salvarWifi(env, b.nome, b.senha));

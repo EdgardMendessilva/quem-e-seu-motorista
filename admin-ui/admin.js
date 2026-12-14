@@ -200,7 +200,7 @@
       else if (!x.sessao) s.textContent = "Ligada (desliga sozinha em 14 h). Nenhum passageiro cadastrado agora.";
       else s.textContent = "Ligada. " + x.sessao.nome + " está a bordo: " + Math.ceil(x.sessao.restante / 60000) + " min restantes, " + x.sessao.pedidos + " pedidos restantes.";
       e.hidden = !x.sessao;
-      document.getElementById("tvu").value = x.tv || ""; document.getElementById("txu").value = x.tvext || "";
+      document.getElementById("tvu").value = x.tv || ""; var te = x.tvext || {}; document.getElementById("txu").value = te.base || ""; document.getElementById("txn").value = te.u || ""; document.getElementById("txs").value = te.p || "";
       if (x.wifi) { document.getElementById("wfn").value = x.wifi.nome; document.getElementById("wfs").value = x.wifi.senha; }
     }).catch(function (er) { s.textContent = er.message; });
   }
@@ -219,7 +219,7 @@
   });
   document.getElementById("txb").addEventListener("click", function () {
     var b = this, m = document.getElementById("txm"); b.disabled = true; m.textContent = "Salvando...";
-    rd("POST", "", { acao: "tvext", url: document.getElementById("txu").value })
+    rd("POST", "", { acao: "tvext", base: document.getElementById("txu").value, u: document.getElementById("txn").value, p: document.getElementById("txs").value })
       .then(function () { m.textContent = "Salvo."; }).catch(function (er) { m.textContent = er.message; }).then(function () { b.disabled = false; });
   });
   document.getElementById("wfb").addEventListener("click", function () {

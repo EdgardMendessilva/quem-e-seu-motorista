@@ -45,7 +45,7 @@ export async function estadoPublico(env, tok) {
   const ligada = !!(await env.COMMENTS.get("rd:on"));
   const r = await carregar(env, tok);
   const ativa = r && r.atual;
-  return { ligada, sessao: ativa ? resumo(r.s) : null, wifi: ativa ? await lerWifi(env) : null, tv: ativa ? !!(await env.COMMENTS.get("tv:src")) : false, tvext: ativa ? (await env.COMMENTS.get("tv:ext")) || "" : "" };
+  return { ligada, sessao: ativa ? resumo(r.s) : null, wifi: ativa ? await lerWifi(env) : null, tv: ativa ? !!(await env.COMMENTS.get("tv:src")) : false, tvext: ativa ? montarExt(await lerExt(env)) : "" };
 }
 
 export async function entrar(env, request, b) {
@@ -120,7 +120,7 @@ export async function painel(env) {
   const ligada = !!(await env.COMMENTS.get("rd:on"));
   const tok = await env.COMMENTS.get("rd:atual");
   const r = tok ? await carregar(env, tok) : null;
-  return { ligada, sessao: r ? resumo(r.s) : null, wifi: await lerWifi(env), tv: await tvUrl(env), tvext: (await env.COMMENTS.get("tv:ext")) || "" };
+  return { ligada, sessao: r ? resumo(r.s) : null, wifi: await lerWifi(env), tv: await tvUrl(env), tvext: await lerExt(env) };
 }
 export async function salvarWifi(env, nome, senha) {
   nome = limpa(nome, 64); senha = limpa(senha, 64);
@@ -223,10 +223,28 @@ export async function canaisTv(env, tok) {
 export const tvConfigurada = async (env) => !!(await env.COMMENTS.get("tv:src"));
 export const tvUrl = async (env) => (await env.COMMENTS.get("tv:src")) || "";
 
-export async function salvarTvExt(env, url) {
-  url = String(url || "").trim();
-  if (!url) { await env.COMMENTS.delete("tv:ext"); return { ok: true }; }
-  if (!listaOk(url) || url.length > 500) return { erro: "Link inválido. Use um endereço que comece com http:// ou https://.", status: 400 };
-  await env.COMMENTS.put("tv:ext", url);
+async function lerExt(env) {
+  const v = await env.COMMENTS.get("tv:ext");
+  if (!v) return { base: "", u: "", p: "" };
+  if (v[0] !== "{") return { base: v, u: "", p: "" };
+  try { return JSON.parse(v); } catch { return { base: "", u: "", p: "" }; }
+}
+// {usuario} e {senha} no endereço são trocados; sem eles, entram como ?username=...&password=...
+function montarExt(e) {
+  if (!e.base) return "";
+  const eu = encodeURIComponent(e.u || ""), ep = encodeURIComponent(e.p || "");
+  if (/\{usuario\}|\{senha\}/.test(e.base)) return e.base.replace(/\{usuario\}/g, eu).replace(/\{senha\}/g, ep);
+  if (!e.u && !e.p) return e.base;
+  try {
+    const x = new URL(e.base);
+    x.searchParams.set("username", e.u || ""); x.searchParams.set("password", e.p || "");
+    return x.toString();
+  } catch { return ""; }
+}
+export async function salvarTvExt(env, base, u, p) {
+  base = String(base || "").trim(); u = limpa(u, 80); p = String(p || "").trim().slice(0, 80);
+  if (!base) { await env.COMMENTS.delete("tv:ext"); return { ok: true }; }
+  if (!listaOk(base) || base.length > 400) return { erro: "Endereço inválido. Use um endereço que comece com http:// ou https://.", status: 400 };
+  await env.COMMENTS.put("tv:ext", JSON.stringify({ base, u, p, t: agora() }));
   return { ok: true };
 }
