@@ -46,7 +46,8 @@
     <p class="bd-p">Aproveite a viagem. O que você quer fazer?</p>
     <button type="button" class="bd-card" id="go-wf"><b>Wi-Fi grátis</b><span>Conecte-se à internet do carro.</span></button>
     <button type="button" class="bd-card" id="go-mus"><b>Rádio a bordo</b><span>Escolha o que toca no som do carro.</span></button>
-    <div class="bd-card bd-off" aria-disabled="true"><b>TV ao vivo <i>em desenvolvimento</i></b><span>Canais abertos, em breve.</span></div>
+    <button type="button" class="bd-card" id="go-tv" hidden><b>TV ao vivo</b><span>Assista durante a viagem.</span></button>
+    <div class="bd-card bd-off" id="tv-off" aria-disabled="true"><b>TV ao vivo <i>em desenvolvimento</i></b><span>Canais abertos, em breve.</span></div>
     <a class="bd-bt bd-mt" href="/">Conheça mais sobre o Edgard</a>
     <button type="button" class="bd-gh" id="sai">Encerrar minha sessão</button>
   </section>
@@ -59,6 +60,20 @@
       <button type="button" class="bd-bt" id="wfa" hidden>Copiar senha e abrir o Wi-Fi</button>
       <div id="wfq" class="bd-qr" hidden><div id="wfqi" role="img" aria-label="QR Code para conectar ao Wi-Fi"></div><small>Para conectar com um toque: escaneie este QR em outro celular, ou tire um print e abra no Google Lens (Android) ou no app Fotos (iPhone).</small></div></div>
     <p class="bd-p" id="wfno" hidden>O Wi-Fi ainda não foi configurado. Fale com o Edgard.</p>
+  </section>
+
+  <section id="s-tv" hidden>
+    <button type="button" class="bd-back" id="volta3">&larr; Voltar</button>
+    <div class="bd-chip"><i aria-hidden="true"></i><span id="tm4">30:00</span> restantes</div>
+    <h1 class="bd-h2">TV ao vivo</h1>
+    <div class="bd-vid" id="vw" hidden>
+      <video id="vd" controls playsinline webkit-playsinline preload="none"></video>
+      <p class="bd-vn" id="vn"></p>
+    </div>
+    <input id="tq" class="bd-in" type="search" placeholder="Buscar canal" autocomplete="off" aria-label="Buscar canal" hidden>
+    <div class="bd-msg" id="te" role="alert"></div>
+    <div id="tl" class="bd-tl"></div>
+    <small class="bd-nt">O vídeo usa a internet do seu celular. Se estiver no 4G/5G, consome seu pacote de dados.</small>
   </section>
 
   <section id="s-mus" hidden>
@@ -83,6 +98,7 @@
   </section>
 </main>
 <script src="/bordo/qrcode.js" defer></script>
+<script src="/bordo/hls.min.js" defer></script>
 <script src="/bordo/bordo.js" defer></script>
 </body>
 </html>

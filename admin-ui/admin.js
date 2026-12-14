@@ -200,6 +200,7 @@
       else if (!x.sessao) s.textContent = "Ligada (desliga sozinha em 14 h). Nenhum passageiro cadastrado agora.";
       else s.textContent = "Ligada. " + x.sessao.nome + " está a bordo: " + Math.ceil(x.sessao.restante / 60000) + " min restantes, " + x.sessao.pedidos + " pedidos restantes.";
       e.hidden = !x.sessao;
+      document.getElementById("tvu").value = x.tv || "";
       if (x.wifi) { document.getElementById("wfn").value = x.wifi.nome; document.getElementById("wfs").value = x.wifi.senha; }
     }).catch(function (er) { s.textContent = er.message; });
   }
@@ -209,6 +210,12 @@
   });
   document.getElementById("rde").addEventListener("click", function () {
     rd("POST", "", { acao: "encerrar" }).then(rdPainel).catch(function (er) { alert(er.message); });
+  });
+  document.getElementById("tvb").addEventListener("click", function () {
+    var b = this, m = document.getElementById("tvm"); b.disabled = true; m.textContent = "Testando o link...";
+    rd("POST", "", { acao: "tv", url: document.getElementById("tvu").value })
+      .then(function (x) { m.textContent = x.n ? "Salvo. " + x.n + (x.n === 1 ? " canal." : " canais.") : "TV desligada."; })
+      .catch(function (er) { m.textContent = er.message; }).then(function () { b.disabled = false; });
   });
   document.getElementById("wfb").addEventListener("click", function () {
     var b = this, m = document.getElementById("wfm"); b.disabled = true; m.textContent = "Salvando...";

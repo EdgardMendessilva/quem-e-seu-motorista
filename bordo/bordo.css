@@ -56,3 +56,12 @@
 .bd-card i{font-style:normal;font-weight:500;font-size:12px;margin-left:6px;color:var(--mut)}
 .bd-sp{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;margin:0;padding:6px 12px;border-radius:999px;background:var(--panel2);font-size:13px;color:var(--mut)}
 .bd-sp i{width:8px;height:8px;border-radius:50%;background:#1ed760;display:block}
+
+.bd-vid{display:flex;flex-direction:column;gap:8px}
+.bd-vid video{width:100%;aspect-ratio:16/9;background:#000;border-radius:14px;display:block}
+.bd-vn{margin:0;font-size:14px;color:var(--mut)}
+.bd-tl{display:flex;flex-direction:column}
+.bd-tl .bd-k{margin:14px 0 4px}
+.bd-ch{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:6px 0;border:0;border-top:1px solid var(--line);background:transparent;color:var(--txt);font:500 15px var(--body);text-align:left;cursor:pointer}
+.bd-ch img{width:40px;height:40px;border-radius:8px;object-fit:contain;background:var(--panel2);flex:none}
+.bd-nt{font-size:12px;line-height:17px;color:var(--mut)}

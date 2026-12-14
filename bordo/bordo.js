@@ -2,7 +2,7 @@
   var KEY = "bordo", token = "", exp = 0, timer = 0, nome = "";
   function $(id) { return document.getElementById(id); }
   function show(id) {
-    ["s-load", "s-off", "s-cad", "s-menu", "s-wf", "s-mus", "s-fim"].forEach(function (s) { $(s).hidden = s !== id; });
+    ["s-load", "s-off", "s-cad", "s-menu", "s-wf", "s-tv", "s-mus", "s-fim"].forEach(function (s) { $(s).hidden = s !== id; });
     window.scrollTo(0, 0);
   }
   function saveSess() { try { localStorage.setItem(KEY, JSON.stringify({ t: token, e: exp, n: nome })); } catch (e) {} }
@@ -23,7 +23,7 @@
   }
   function tick() {
     var left = exp - Date.now();
-    $("tm1").textContent = fmt(left); $("tm2").textContent = fmt(left); $("tm3").textContent = fmt(left);
+    $("tm1").textContent = fmt(left); $("tm2").textContent = fmt(left); $("tm3").textContent = fmt(left); $("tm4").textContent = fmt(left);
     if (left <= 0) { clearSess(); $("fe").textContent = "Sua sessão terminou. Faça o cadastro de novo para continuar."; show("s-cad"); }
   }
   function startTimer() { clearInterval(timer); tick(); timer = setInterval(tick, 1000); }
@@ -34,6 +34,7 @@
     var w = info && info.wifi;
     $("wf").hidden = !(w && w.nome); $("wfno").hidden = !!(w && w.nome);
     if (w && w.nome) { $("wfn").textContent = "Rede: " + w.nome; $("wfs").textContent = w.senha ? w.senha : "sem senha"; $("wfc").hidden = !w.senha; wifiQr(w); }
+    var tvOn = !!(info && info.tv); $("go-tv").hidden = !tvOn; $("tv-off").hidden = tvOn;
     startTimer(); show("s-menu");
   }
   function wifiQr(w) {
@@ -79,6 +80,56 @@
     if (navigator.clipboard) navigator.clipboard.writeText(t).then(go, go); else go();
   });
 
+  // ---------- TV ----------
+  var hls = null, canais = [];
+  function pararTv() {
+    var v = $("vd");
+    try { v.pause(); } catch (e) {}
+    if (hls) { hls.destroy(); hls = null; }
+    v.removeAttribute("src"); try { v.load(); } catch (e) {}
+    $("vw").hidden = true;
+  }
+  function tocarCanal(c) {
+    var v = $("vd"), e = $("te"); e.textContent = "";
+    pararTv(); $("vw").hidden = false; $("vn").textContent = c.nome;
+    var falha = function () { e.textContent = "Esse canal não abriu. Tente outro da lista."; };
+    if (window.Hls && Hls.isSupported()) {
+      hls = new Hls({ enableWorker: true, lowLatencyMode: false });
+      hls.on(Hls.Events.ERROR, function (_, d) { if (d.fatal) { falha(); pararTv(); } });
+      hls.loadSource(c.url); hls.attachMedia(v);
+      hls.on(Hls.Events.MANIFEST_PARSED, function () { var p = v.play(); if (p && p.catch) p.catch(function () {}); });
+    } else if (v.canPlayType("application/vnd.apple.mpegurl")) {
+      v.src = c.url; v.onerror = falha; var p = v.play(); if (p && p.catch) p.catch(function () {});
+    } else { falha(); }
+    window.scrollTo(0, 0);
+  }
+  function listarCanais() {
+    var box = $("tl"), q = ($("tq").value || "").toLowerCase().trim();
+    box.textContent = "";
+    var grupo = null;
+    canais.filter(function (c) { return !q || c.nome.toLowerCase().indexOf(q) >= 0; }).slice(0, 200).forEach(function (c) {
+      if (c.grupo && c.grupo !== grupo) { grupo = c.grupo; var g = document.createElement("p"); g.className = "bd-k"; g.textContent = c.grupo; box.appendChild(g); }
+      var b = document.createElement("button"); b.type = "button"; b.className = "bd-ch";
+      var im = document.createElement("img"); im.alt = ""; im.width = 40; im.height = 40; im.loading = "lazy"; im.referrerPolicy = "no-referrer";
+      if (c.logo) im.src = c.logo; else im.style.visibility = "hidden";
+      im.onerror = function () { im.style.visibility = "hidden"; };
+      var n = document.createElement("span"); n.textContent = c.nome;
+      b.appendChild(im); b.appendChild(n);
+      b.addEventListener("click", function () { tocarCanal(c); });
+      box.appendChild(b);
+    });
+    if (!box.children.length) box.textContent = "Nenhum canal encontrado.";
+  }
+  $("go-tv").addEventListener("click", function () {
+    show("s-tv"); $("te").textContent = "";
+    if (canais.length) { listarCanais(); return; }
+    $("tl").textContent = "Carregando canais…";
+    api("POST", { acao: "canais" }).then(function (x) { canais = x.itens; $("tq").hidden = false; listarCanais(); })
+      .catch(function (er) { $("tl").textContent = ""; $("te").textContent = er.message; if (er.status === 401) { clearSess(); show("s-cad"); $("fe").textContent = er.message; } });
+  });
+  $("tq").addEventListener("input", listarCanais);
+  $("volta3").addEventListener("click", function () { pararTv(); show("s-menu"); });
+
   // ---------- navegação ----------
   $("go-mus").addEventListener("click", function () { show("s-mus"); });
   $("go-wf").addEventListener("click", function () { show("s-wf"); });
@@ -86,7 +137,7 @@
   $("volta").addEventListener("click", function () { show("s-menu"); });
   $("sai").addEventListener("click", function () {
     var b = this; b.disabled = true;
-    api("POST", { acao: "sair" }).catch(function () {}).then(function () { clearSess(); b.disabled = false; show("s-fim"); });
+    api("POST", { acao: "sair" }).catch(function () {}).then(function () { pararTv(); canais = []; clearSess(); b.disabled = false; show("s-fim"); });
   });
   $("wfc").addEventListener("click", function () {
     var b = this, t = $("wfs").textContent;

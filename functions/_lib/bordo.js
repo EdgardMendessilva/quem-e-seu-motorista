@@ -45,7 +45,7 @@ export async function estadoPublico(env, tok) {
   const ligada = !!(await env.COMMENTS.get("rd:on"));
   const r = await carregar(env, tok);
   const ativa = r && r.atual;
-  return { ligada, sessao: ativa ? resumo(r.s) : null, wifi: ativa ? await lerWifi(env) : null };
+  return { ligada, sessao: ativa ? resumo(r.s) : null, wifi: ativa ? await lerWifi(env) : null, tv: ativa ? !!(await env.COMMENTS.get("tv:src")) : false };
 }
 
 export async function entrar(env, request, b) {
@@ -120,7 +120,7 @@ export async function painel(env) {
   const ligada = !!(await env.COMMENTS.get("rd:on"));
   const tok = await env.COMMENTS.get("rd:atual");
   const r = tok ? await carregar(env, tok) : null;
-  return { ligada, sessao: r ? resumo(r.s) : null, wifi: await lerWifi(env) };
+  return { ligada, sessao: r ? resumo(r.s) : null, wifi: await lerWifi(env), tv: await tvUrl(env) };
 }
 export async function salvarWifi(env, nome, senha) {
   nome = limpa(nome, 64); senha = limpa(senha, 64);
@@ -149,3 +149,71 @@ export async function apagarContato(env, tel) {
   await env.COMMENTS.delete("ct:" + tel);
   return { ok: true };
 }
+
+// ---------- TV ao vivo (lista M3U/M3U8 definida pelo Edgard no painel) ----------
+const MAXLISTA = 2 * 1024 * 1024, MAXCANAIS = 600;
+const httpsOk = (u) => { try { const x = new URL(u); return x.protocol === "https:" && !x.username && !x.password; } catch { return false; } };
+
+export function lerM3u(txt) {
+  const L = String(txt || "").replace(/\r/g, "").split("\n");
+  if (!L.some((l) => l.trim().startsWith("#EXTM3U"))) return { erro: "O link não é uma lista M3U/M3U8 válida." };
+  // um único fluxo HLS (playlist de mídia ou master)
+  if (L.some((l) => /^#EXT-X-(STREAM-INF|TARGETDURATION|MEDIA-SEQUENCE)/.test(l.trim()))) return { unico: true };
+  const itens = [];
+  let meta = null;
+  for (const raw of L) {
+    const l = raw.trim();
+    if (l.startsWith("#EXTINF")) {
+      const nome = limpa(l.slice(l.indexOf(",") + 1), 80);
+      const attr = (k) => { const m = l.match(new RegExp(k + '="([^"]*)"', "i")); return m ? m[1] : ""; };
+      const logo = attr("tvg-logo");
+      meta = { nome: nome || limpa(attr("tvg-name"), 80), grupo: limpa(attr("group-title"), 40), logo: httpsOk(logo) ? logo : "" };
+    } else if (l && !l.startsWith("#")) {
+      if (meta && httpsOk(l) && meta.nome) { itens.push({ ...meta, url: l }); if (itens.length >= MAXCANAIS) break; }
+      meta = null;
+    }
+  }
+  if (!itens.length) return { erro: "Nenhum canal https encontrado na lista." };
+  return { itens };
+}
+
+async function baixarLista(url) {
+  const r = await fetch(url, { signal: AbortSignal.timeout(8000), redirect: "follow", headers: { "User-Agent": "Mozilla/5.0" } });
+  if (!r.ok) return { erro: "A lista respondeu com erro " + r.status + "." };
+  const len = parseInt(r.headers.get("content-length") || "0", 10);
+  if (len > MAXLISTA) return { erro: "Lista grande demais." };
+  const txt = (await r.text()).slice(0, MAXLISTA);
+  const x = lerM3u(txt);
+  if (x.unico) return { itens: [{ nome: "Transmissão ao vivo", grupo: "", logo: "", url }] };
+  return x;
+}
+
+export async function salvarTv(env, url) {
+  url = String(url || "").trim();
+  if (!url) { await env.COMMENTS.delete("tv:src"); await env.COMMENTS.delete("tv:cache"); return { ok: true, n: 0 }; }
+  if (!httpsOk(url)) return { erro: "Use um link https (sem usuário e senha no endereço).", status: 400 };
+  let r;
+  try { r = await baixarLista(url); } catch { return { erro: "Não consegui abrir o link. Confira se está no ar.", status: 502 }; }
+  if (r.erro) return { erro: r.erro, status: 400 };
+  await env.COMMENTS.put("tv:src", url);
+  await env.COMMENTS.put("tv:cache", JSON.stringify({ t: agora(), itens: r.itens }), { expirationTtl: 600 });
+  return { ok: true, n: r.itens.length };
+}
+
+export async function canaisTv(env, tok) {
+  const r = await exigir(env, tok);
+  if (r.erro) return r;
+  const url = await env.COMMENTS.get("tv:src");
+  if (!url) return { erro: "A TV ainda não está disponível.", status: 404 };
+  let c = await env.COMMENTS.get("tv:cache", "json");
+  if (!c) {
+    let x;
+    try { x = await baixarLista(url); } catch { return { erro: "TV indisponível no momento.", status: 502 }; }
+    if (x.erro) return { erro: "TV indisponível no momento.", status: 502 };
+    c = { t: agora(), itens: x.itens };
+    await env.COMMENTS.put("tv:cache", JSON.stringify(c), { expirationTtl: 600 });
+  }
+  return { itens: c.itens };
+}
+export const tvConfigurada = async (env) => !!(await env.COMMENTS.get("tv:src"));
+export const tvUrl = async (env) => (await env.COMMENTS.get("tv:src")) || "";
