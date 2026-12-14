@@ -45,7 +45,7 @@ export async function estadoPublico(env, tok) {
   const ligada = !!(await env.COMMENTS.get("rd:on"));
   const r = await carregar(env, tok);
   const ativa = r && r.atual;
-  return { ligada, sessao: ativa ? resumo(r.s) : null, wifi: ativa ? await lerWifi(env) : null, tv: ativa ? !!(await env.COMMENTS.get("tv:src")) : false, tvext: ativa ? montarExt(await lerExt(env)) : "" };
+  return { ligada, sessao: ativa ? resumo(r.s) : null, wifi: ativa ? await lerWifi(env) : null, tv: ativa ? !!(await env.COMMENTS.get("tv:src")) : false, tvext: ativa ? montarExt(await lerExt(env)) : null };
 }
 
 export async function entrar(env, request, b) {
@@ -229,17 +229,15 @@ async function lerExt(env) {
   if (v[0] !== "{") return { base: v, u: "", p: "" };
   try { return JSON.parse(v); } catch { return { base: "", u: "", p: "" }; }
 }
-// {usuario} e {senha} no endereço são trocados; sem eles, entram como ?username=...&password=...
+// Com {usuario} e {senha} no endereço, o passageiro vai direto (login pelo link).
+// Sem eles, a página mostra usuário e senha para copiar e abre o player em seguida.
 function montarExt(e) {
-  if (!e.base) return "";
-  const eu = encodeURIComponent(e.u || ""), ep = encodeURIComponent(e.p || "");
-  if (/\{usuario\}|\{senha\}/.test(e.base)) return e.base.replace(/\{usuario\}/g, eu).replace(/\{senha\}/g, ep);
-  if (!e.u && !e.p) return e.base;
-  try {
-    const x = new URL(e.base);
-    x.searchParams.set("username", e.u || ""); x.searchParams.set("password", e.p || "");
-    return x.toString();
-  } catch { return ""; }
+  if (!e.base) return null;
+  if (/\{usuario\}|\{senha\}/.test(e.base)) {
+    const eu = encodeURIComponent(e.u || ""), ep = encodeURIComponent(e.p || "");
+    return { url: e.base.replace(/\{usuario\}/g, eu).replace(/\{senha\}/g, ep), manual: false };
+  }
+  return { url: e.base, u: e.u || "", p: e.p || "", manual: !!(e.u || e.p) };
 }
 export async function salvarTvExt(env, base, u, p) {
   base = String(base || "").trim(); u = limpa(u, 80); p = String(p || "").trim().slice(0, 80);
