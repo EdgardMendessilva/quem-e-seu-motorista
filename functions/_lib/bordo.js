@@ -153,7 +153,7 @@ export async function apagarContato(env, tel) {
 // ---------- TV ao vivo (lista M3U/M3U8 definida pelo Edgard no painel) ----------
 const MAXLISTA = 2 * 1024 * 1024, MAXCANAIS = 600;
 const httpsOk = (u) => { try { const x = new URL(u); return x.protocol === "https:" && !x.username && !x.password; } catch { return false; } };
-const listaOk = (u) => { try { return new URL(u).protocol === "https:"; } catch { return false; } };
+const listaOk = (u) => { try { return /^https?:$/.test(new URL(u).protocol); } catch { return false; } };
 
 export function lerM3u(txt) {
   const L = String(txt || "").replace(/\r/g, "").split("\n");
@@ -198,7 +198,7 @@ async function baixarLista(url) {
 export async function salvarTv(env, url) {
   url = String(url || "").trim();
   if (!url) { await env.COMMENTS.delete("tv:src"); await env.COMMENTS.delete("tv:cache"); return { ok: true, n: 0 }; }
-  if (!listaOk(url)) return { erro: "O link da lista precisa ser https. Links http são bloqueados pelo celular.", status: 400 };
+  if (!listaOk(url)) return { erro: "Link inválido. Use um endereço que comece com http:// ou https://.", status: 400 };
   let r;
   try { r = await baixarLista(url); } catch { return { erro: "Não consegui abrir o link. Confira se está no ar.", status: 502 }; }
   if (r.erro) return { erro: r.erro, status: 400 };
