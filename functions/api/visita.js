@@ -3,6 +3,8 @@
 // GET  /api/visita  (header X-Admin-Key) -> { dias: [{ d, v, q }], total_v, total_q }
 // Contagem aproximada: o KV não é atômico, então acessos simultâneos podem se perder.
 
+import { avisar } from "../_lib/bordo.js";
+
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
     status,
@@ -27,12 +29,12 @@ async function soma(kv, chave, ttl) {
   await kv.put(chave, String(n + 1), ttl ? { expirationTtl: ttl } : undefined);
 }
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, waitUntil }) {
   if (!env.COMMENTS) return json({ ok: false }, 503);
   const origem = request.headers.get("Origin");
   if (origem && new URL(origem).host !== new URL(request.url).host) return json({ ok: false }, 403);
-  let qr = false;
-  try { qr = (await request.json()).o === "qr"; } catch {}
+  let qr = false, orig = "";
+  try { orig = String((await request.json()).o || ""); qr = orig === "qr"; } catch {}
   const d = dia();
   try {
     await soma(env.COMMENTS, "v:" + d, 60 * 86400);
@@ -42,6 +44,15 @@ export async function onRequestPost({ request, env }) {
       await soma(env.COMMENTS, "t:q");
     }
   } catch {}
+  // aviso no celular do Edgard: QR escaneado ou página do passageiro aberta (no máximo 1 por minuto)
+  if ((qr || orig === "bordo") && waitUntil) {
+    try {
+      if (!(await env.COMMENTS.get("ntfy:thr"))) {
+        await env.COMMENTS.put("ntfy:thr", "1", { expirationTtl: 60 });
+        waitUntil(avisar(env, qr ? "Passageiro acessou (QR)" : "Passageiro abriu a rádio", "Alguém acabou de abrir o seu site. Se mudou de passageiro, troque o login da TV."));
+      }
+    } catch {}
+  }
   return json({ ok: true });
 }
 

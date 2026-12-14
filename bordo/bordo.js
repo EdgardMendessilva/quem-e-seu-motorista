@@ -196,7 +196,7 @@
   try {
     if (!sessionStorage.getItem("visita-ok")) {
       sessionStorage.setItem("visita-ok", "1");
-      fetch("/api/visita", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ o: location.search.indexOf("o=qr") >= 0 ? "qr" : "" }), keepalive: true });
+      fetch("/api/visita", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ o: location.search.indexOf("o=qr") >= 0 ? "qr" : "bordo" }), keepalive: true });
     }
   } catch (e) {}
   start();
