@@ -153,6 +153,7 @@ export async function apagarContato(env, tel) {
 // ---------- TV ao vivo (lista M3U/M3U8 definida pelo Edgard no painel) ----------
 const MAXLISTA = 2 * 1024 * 1024, MAXCANAIS = 600;
 const httpsOk = (u) => { try { const x = new URL(u); return x.protocol === "https:" && !x.username && !x.password; } catch { return false; } };
+const listaOk = (u) => { try { return new URL(u).protocol === "https:"; } catch { return false; } };
 
 export function lerM3u(txt) {
   const L = String(txt || "").replace(/\r/g, "").split("\n");
@@ -173,13 +174,19 @@ export function lerM3u(txt) {
       meta = null;
     }
   }
-  if (!itens.length) return { erro: "Nenhum canal https encontrado na lista." };
+  if (!itens.length) return { erro: "Nenhum canal https encontrado na lista. Canais em http não tocam no celular." };
   return { itens };
 }
 
 async function baixarLista(url) {
-  const r = await fetch(url, { signal: AbortSignal.timeout(8000), redirect: "follow", headers: { "User-Agent": "Mozilla/5.0" } });
-  if (!r.ok) return { erro: "A lista respondeu com erro " + r.status + "." };
+  // usuário e senha podem vir no link (https://user:senha@host/...) ou na query (?username=..&password=..)
+  const u = new URL(url), h = { "User-Agent": "Mozilla/5.0" };
+  if (u.username || u.password) {
+    h.Authorization = "Basic " + btoa(decodeURIComponent(u.username) + ":" + decodeURIComponent(u.password));
+    u.username = ""; u.password = "";
+  }
+  const r = await fetch(u.toString(), { signal: AbortSignal.timeout(8000), redirect: "follow", headers: h });
+  if (!r.ok) return { erro: "A lista respondeu com erro " + r.status + (r.status === 401 || r.status === 403 ? " (confira usuário e senha)." : ".") };
   const len = parseInt(r.headers.get("content-length") || "0", 10);
   if (len > MAXLISTA) return { erro: "Lista grande demais." };
   const txt = (await r.text()).slice(0, MAXLISTA);
@@ -191,7 +198,7 @@ async function baixarLista(url) {
 export async function salvarTv(env, url) {
   url = String(url || "").trim();
   if (!url) { await env.COMMENTS.delete("tv:src"); await env.COMMENTS.delete("tv:cache"); return { ok: true, n: 0 }; }
-  if (!httpsOk(url)) return { erro: "Use um link https (sem usuário e senha no endereço).", status: 400 };
+  if (!listaOk(url)) return { erro: "O link da lista precisa ser https. Links http são bloqueados pelo celular.", status: 400 };
   let r;
   try { r = await baixarLista(url); } catch { return { erro: "Não consegui abrir o link. Confira se está no ar.", status: 502 }; }
   if (r.erro) return { erro: r.erro, status: 400 };
