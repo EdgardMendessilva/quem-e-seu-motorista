@@ -121,7 +121,7 @@ export async function painel(env) {
   const ligada = !!(await env.COMMENTS.get("rd:on"));
   const tok = await env.COMMENTS.get("rd:atual");
   const r = tok ? await carregar(env, tok) : null;
-  return { ligada, sessao: r ? resumo(r.s) : null, wifi: await lerWifi(env), tv: await tvUrl(env), tvext: await lerExt(env), aviso: await lerAviso(env) };
+  return { ligada, sessao: r ? resumo(r.s) : null, wifi: await lerWifi(env), tv: await tvUrl(env), tvext: await lerExt(env), aviso: await lerAviso(env), avisoUlt: (await env.COMMENTS.get("ntfy:last", "json")) || null };
 }
 export async function salvarWifi(env, nome, senha) {
   nome = limpa(nome, 64); senha = limpa(senha, 64);
@@ -279,13 +279,16 @@ const TOPICO = /^[A-Za-z0-9_-]{12,64}$/;
 export async function avisar(env, titulo, texto) {
   const t = await env.COMMENTS.get("ntfy:topic");
   if (!t || !TOPICO.test(t)) return false;
+  let st = 0, ok = false;
   try {
     const r = await fetch("https://ntfy.sh/" + t, {
       method: "POST", body: texto, signal: AbortSignal.timeout(4000),
       headers: { Title: titulo, Priority: "high", Tags: "car" },
     });
-    return r.ok;
-  } catch { return false; }
+    st = r.status; ok = r.ok;
+  } catch { st = -1; }
+  await env.COMMENTS.put("ntfy:last", JSON.stringify({ t: agora(), ok, st, titulo }), { expirationTtl: 604800 });
+  return ok;
 }
 export async function salvarAviso(env, topico) {
   topico = String(topico || "").trim();

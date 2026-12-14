@@ -200,7 +200,7 @@
       else if (!x.sessao) s.textContent = "Ligada (desliga sozinha em 14 h). Nenhum passageiro cadastrado agora.";
       else s.textContent = "Ligada. " + x.sessao.nome + " está a bordo: " + Math.ceil(x.sessao.restante / 60000) + " min restantes, " + x.sessao.pedidos + " pedidos restantes.";
       e.hidden = !x.sessao;
-      document.getElementById("avt").value = x.aviso || ""; document.getElementById("tvu").value = x.tv || ""; var te = x.tvext || {}; document.getElementById("txu").value = te.base || ""; document.getElementById("txn").value = te.u || ""; document.getElementById("txs").value = te.p || "";
+      document.getElementById("avt").value = x.aviso || ""; avStatus(x.avisoUlt); document.getElementById("tvu").value = x.tv || ""; var te = x.tvext || {}; document.getElementById("txu").value = te.base || ""; document.getElementById("txn").value = te.u || ""; document.getElementById("txs").value = te.p || "";
       if (x.wifi) { document.getElementById("wfn").value = x.wifi.nome; document.getElementById("wfs").value = x.wifi.senha; }
     }).catch(function (er) { s.textContent = er.message; });
   }
@@ -211,6 +211,12 @@
   document.getElementById("rde").addEventListener("click", function () {
     rd("POST", "", { acao: "encerrar" }).then(rdPainel).catch(function (er) { alert(er.message); });
   });
+  function avStatus(u) {
+    var m = document.getElementById("avm");
+    if (!u) { m.textContent = "Nenhum aviso enviado ainda."; return; }
+    var h = new Date(u.t).toLocaleString("pt-BR", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" });
+    m.textContent = u.ok ? "Último aviso (" + u.titulo + ") entregue ao ntfy em " + h + ". Se não apareceu no celular, confira a assinatura no app." : "Último aviso falhou em " + h + " (código " + u.st + ").";
+  }
   document.getElementById("avg").addEventListener("click", function () {
     var a = new Uint8Array(12); crypto.getRandomValues(a);
     document.getElementById("avt").value = "kwid-" + Array.prototype.map.call(a, function (n) { return n.toString(36).slice(-1); }).join("") + "-" + Date.now().toString(36);
@@ -223,7 +229,7 @@
   document.getElementById("avx").addEventListener("click", function () {
     var m = document.getElementById("avm"); m.textContent = "Enviando teste...";
     rd("POST", "", { acao: "aviso_teste" })
-      .then(function () { m.textContent = "Teste enviado."; }).catch(function (er) { m.textContent = er.message; });
+      .then(function () { rdPainel(); }).catch(function (er) { m.textContent = er.message; });
   });
   document.getElementById("tvb").addEventListener("click", function () {
     var b = this, m = document.getElementById("tvm"); b.disabled = true; m.textContent = "Salvando...";
