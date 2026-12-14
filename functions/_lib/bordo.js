@@ -301,9 +301,10 @@ export async function avisar(env, titulo, texto) {
   if (!t || !TOPICO.test(t)) return false;
   let st = 0, ok = false;
   try {
-    const r = await fetch("https://ntfy.sh/" + t, {
-      method: "POST", body: texto, signal: AbortSignal.timeout(4000),
-      headers: { Title: titulo, Priority: "high", Tags: "car" },
+    const r = await fetch("https://ntfy.sh/", {
+      method: "POST", signal: AbortSignal.timeout(4000),
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ topic: t, title: titulo, message: texto || titulo, priority: 4, tags: ["car"] }),
     });
     st = r.status; ok = r.ok;
   } catch { st = -1; }
