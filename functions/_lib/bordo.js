@@ -199,12 +199,10 @@ export async function salvarTv(env, url) {
   url = String(url || "").trim();
   if (!url) { await env.COMMENTS.delete("tv:src"); await env.COMMENTS.delete("tv:cache"); return { ok: true, n: 0 }; }
   if (!listaOk(url)) return { erro: "Link inválido. Use um endereço que comece com http:// ou https://.", status: 400 };
-  let r;
-  try { r = await baixarLista(url); } catch { return { erro: "Não consegui abrir o link. Confira se está no ar.", status: 502 }; }
-  if (r.erro) return { erro: r.erro, status: 400 };
+  // salva sem testar: o teste acontece quando o passageiro abre a TV
   await env.COMMENTS.put("tv:src", url);
-  await env.COMMENTS.put("tv:cache", JSON.stringify({ t: agora(), itens: r.itens }), { expirationTtl: 600 });
-  return { ok: true, n: r.itens.length };
+  await env.COMMENTS.delete("tv:cache");
+  return { ok: true, n: -1 };
 }
 
 export async function canaisTv(env, tok) {
@@ -215,8 +213,8 @@ export async function canaisTv(env, tok) {
   let c = await env.COMMENTS.get("tv:cache", "json");
   if (!c) {
     let x;
-    try { x = await baixarLista(url); } catch { return { erro: "TV indisponível no momento.", status: 502 }; }
-    if (x.erro) return { erro: "TV indisponível no momento.", status: 502 };
+    try { x = await baixarLista(url); } catch { return { erro: "Não consegui carregar a lista de canais. O servidor do site não alcançou o link.", status: 502 }; }
+    if (x.erro) return { erro: "Não consegui carregar a lista de canais. O servidor do site não alcançou o link.", status: 502 };
     c = { t: agora(), itens: x.itens };
     await env.COMMENTS.put("tv:cache", JSON.stringify(c), { expirationTtl: 600 });
   }

@@ -212,9 +212,9 @@
     rd("POST", "", { acao: "encerrar" }).then(rdPainel).catch(function (er) { alert(er.message); });
   });
   document.getElementById("tvb").addEventListener("click", function () {
-    var b = this, m = document.getElementById("tvm"); b.disabled = true; m.textContent = "Testando o link...";
+    var b = this, m = document.getElementById("tvm"); b.disabled = true; m.textContent = "Salvando...";
     rd("POST", "", { acao: "tv", url: document.getElementById("tvu").value })
-      .then(function (x) { m.textContent = x.n ? "Salvo. " + x.n + (x.n === 1 ? " canal." : " canais.") : "TV desligada."; })
+      .then(function (x) { m.textContent = x.n === 0 ? "TV desligada." : "Salvo. O link é testado quando o passageiro abre a TV."; })
       .catch(function (er) { m.textContent = er.message; }).then(function () { b.disabled = false; });
   });
   document.getElementById("wfb").addEventListener("click", function () {
