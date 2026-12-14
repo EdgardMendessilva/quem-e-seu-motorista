@@ -28,7 +28,9 @@
   }
   function startTimer() { clearInterval(timer); tick(); timer = setInterval(tick, 1000); }
 
+  var tvext = "";
   function menu(info) {
+    tvext = (info && info.tvext) || "";
     $("ola").textContent = "Olá, " + nome + ".";
     if (info && info.sessao) { $("pr").textContent = info.sessao.pedidos; renderPed(info.sessao.ped); }
     var w = info && info.wifi;
@@ -120,6 +122,7 @@
     if (!box.children.length) box.textContent = "Nenhum canal encontrado.";
   }
   $("go-tv").addEventListener("click", function () {
+    if (tvext) { window.location.assign(tvext); return; }
     show("s-tv"); $("te").textContent = "";
     if (canais.length) { listarCanais(); return; }
     $("tl").textContent = "Carregando canais…";

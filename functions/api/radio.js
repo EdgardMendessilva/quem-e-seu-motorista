@@ -1,7 +1,7 @@
 // Cloudflare Pages Function — Rádio do motorista (Spotify).
 // Tudo exige o cabeçalho X-Admin-Key. Por enquanto é só para o painel do Edgard.
 import { configurado, urlLogin, estado, buscar, tocar, desconectar } from "../_lib/radio.js";
-import { painel, ligar, encerrar, contatos, apagarContato, salvarWifi, salvarTv } from "../_lib/bordo.js";
+import { painel, ligar, encerrar, contatos, apagarContato, salvarWifi, salvarTv, salvarTvExt } from "../_lib/bordo.js";
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
@@ -49,6 +49,10 @@ export async function onRequestPost({ request, env }) {
   if (b.acao === "encerrar") return json(await encerrar(env));
   if (b.acao === "tv") {
     const r = await salvarTv(env, b.url);
+    return r.erro ? json({ error: r.erro }, r.status || 400) : json(r);
+  }
+  if (b.acao === "tvext") {
+    const r = await salvarTvExt(env, b.url);
     return r.erro ? json({ error: r.erro }, r.status || 400) : json(r);
   }
   if (b.acao === "wifi") return json(await salvarWifi(env, b.nome, b.senha));
