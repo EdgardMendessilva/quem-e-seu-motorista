@@ -44,18 +44,28 @@
     <div class="bd-chip"><i aria-hidden="true"></i><span id="tm1">30:00</span> restantes</div>
     <h1 class="bd-h1" id="ola">Olá.</h1>
     <p class="bd-p">Aproveite a viagem. O que você quer fazer?</p>
-    <button type="button" class="bd-card" id="go-mus"><b>Música</b><span>Escolha o que toca no som do carro.</span></button>
-    <div class="bd-card" id="wf" hidden><b>Wi-Fi do carro</b><span id="wfn">—</span><span id="wfs" class="bd-mono">—</span><button type="button" class="bd-gh" id="wfc">Copiar senha</button>
-      <button type="button" class="bd-bt" id="wfa" hidden>Copiar senha e abrir o Wi-Fi</button>
-      <div id="wfq" class="bd-qr" hidden><div id="wfqi" role="img" aria-label="QR Code para conectar ao Wi-Fi"></div><small>Para conectar com um toque: escaneie este QR em outro celular, ou tire um print e abra no Google Lens (Android) ou no app Fotos (iPhone).</small></div></div>
+    <button type="button" class="bd-card" id="go-wf"><b>Wi-Fi grátis</b><span>Conecte-se à internet do carro.</span></button>
+    <button type="button" class="bd-card" id="go-mus"><b>Rádio a bordo</b><span>Escolha o que toca no som do carro.</span></button>
+    <div class="bd-card bd-off" aria-disabled="true"><b>TV ao vivo <i>em desenvolvimento</i></b><span>Canais abertos, em breve.</span></div>
     <a class="bd-bt bd-mt" href="/">Conheça mais sobre o Edgard</a>
     <button type="button" class="bd-gh" id="sai">Encerrar minha sessão</button>
+  </section>
+
+  <section id="s-wf" hidden>
+    <button type="button" class="bd-back" id="volta2">&larr; Voltar</button>
+    <div class="bd-chip"><i aria-hidden="true"></i><span id="tm3">30:00</span> restantes</div>
+    <h1 class="bd-h2">Wi-Fi grátis</h1>
+    <div class="bd-card" id="wf" hidden><b>Rede do carro</b><span id="wfn">—</span><span id="wfs" class="bd-mono">—</span><button type="button" class="bd-gh" id="wfc">Copiar senha</button>
+      <button type="button" class="bd-bt" id="wfa" hidden>Copiar senha e abrir o Wi-Fi</button>
+      <div id="wfq" class="bd-qr" hidden><div id="wfqi" role="img" aria-label="QR Code para conectar ao Wi-Fi"></div><small>Para conectar com um toque: escaneie este QR em outro celular, ou tire um print e abra no Google Lens (Android) ou no app Fotos (iPhone).</small></div></div>
+    <p class="bd-p" id="wfno" hidden>O Wi-Fi ainda não foi configurado. Fale com o Edgard.</p>
   </section>
 
   <section id="s-mus" hidden>
     <button type="button" class="bd-back" id="volta">&larr; Voltar</button>
     <div class="bd-chip"><i aria-hidden="true"></i><span id="tm2">30:00</span> restantes · <span id="pr">3</span> pedidos</div>
-    <h1 class="bd-h2">Música</h1>
+    <h1 class="bd-h2">Rádio a bordo</h1>
+    <p class="bd-sp"><i aria-hidden="true"></i>Tocando via Spotify</p>
     <div class="bd-srch">
       <input id="bq" class="bd-in" type="search" placeholder="Buscar música ou artista" autocomplete="off" aria-label="Buscar música ou artista">
     </div>

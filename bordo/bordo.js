@@ -2,7 +2,7 @@
   var KEY = "bordo", token = "", exp = 0, timer = 0, nome = "";
   function $(id) { return document.getElementById(id); }
   function show(id) {
-    ["s-load", "s-off", "s-cad", "s-menu", "s-mus", "s-fim"].forEach(function (s) { $(s).hidden = s !== id; });
+    ["s-load", "s-off", "s-cad", "s-menu", "s-wf", "s-mus", "s-fim"].forEach(function (s) { $(s).hidden = s !== id; });
     window.scrollTo(0, 0);
   }
   function saveSess() { try { localStorage.setItem(KEY, JSON.stringify({ t: token, e: exp, n: nome })); } catch (e) {} }
@@ -23,7 +23,7 @@
   }
   function tick() {
     var left = exp - Date.now();
-    $("tm1").textContent = fmt(left); $("tm2").textContent = fmt(left);
+    $("tm1").textContent = fmt(left); $("tm2").textContent = fmt(left); $("tm3").textContent = fmt(left);
     if (left <= 0) { clearSess(); $("fe").textContent = "Sua sessão terminou. Faça o cadastro de novo para continuar."; show("s-cad"); }
   }
   function startTimer() { clearInterval(timer); tick(); timer = setInterval(tick, 1000); }
@@ -32,7 +32,7 @@
     $("ola").textContent = "Olá, " + nome + ".";
     if (info && info.sessao) { $("pr").textContent = info.sessao.pedidos; renderPed(info.sessao.ped); }
     var w = info && info.wifi;
-    $("wf").hidden = !(w && w.nome);
+    $("wf").hidden = !(w && w.nome); $("wfno").hidden = !!(w && w.nome);
     if (w && w.nome) { $("wfn").textContent = "Rede: " + w.nome; $("wfs").textContent = w.senha ? w.senha : "sem senha"; $("wfc").hidden = !w.senha; wifiQr(w); }
     startTimer(); show("s-menu");
   }
@@ -81,6 +81,8 @@
 
   // ---------- navegação ----------
   $("go-mus").addEventListener("click", function () { show("s-mus"); });
+  $("go-wf").addEventListener("click", function () { show("s-wf"); });
+  $("volta2").addEventListener("click", function () { show("s-menu"); });
   $("volta").addEventListener("click", function () { show("s-menu"); });
   $("sai").addEventListener("click", function () {
     var b = this; b.disabled = true;
