@@ -2,7 +2,7 @@
 // Regras: só a sessão mais recente (rd:atual) pede músicas; a rádio precisa estar ligada (rd:on).
 import { buscar as buscarSp, tocar as tocarSp } from "./radio.js";
 
-const MIN = 30, MAXP = 3, INTERV = 20000, MAXB = 40, MAXIP = 6;
+const MIN = 30, MAXP = 3, INTERV = 20000, MAXB = 40, MAXIP = 80;
 const TOK = /^[0-9a-f]{32}$/;
 const TEL = /^55\d{11}$/;
 
