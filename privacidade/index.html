@@ -31,7 +31,7 @@
   <h2>4. Rádio a bordo (cadastro do passageiro)</h2>
   <p>Na página <strong>/bordo</strong>, quem quer pedir músicas e ver o Wi-Fi do carro faz um cadastro rápido.</p>
   <ul>
-    <li><strong>Dados:</strong> nome, número de WhatsApp, a data do aceite, a sua escolha sobre receber ofertas e os pedidos de música da corrida. Um código de sessão fica guardado no armazenamento do seu navegador (não é cookie) e vale por 30 minutos. Para limitar abuso, o sistema conta os cadastros do dia por conexão, guardando só um código embaralhado (hash), que é apagado em até 2 dias.</li>
+    <li><strong>Dados:</strong> nome, número de WhatsApp, a data do aceite, a sua escolha sobre receber ofertas e os pedidos de música da corrida. Um código de sessão fica guardado no armazenamento do seu navegador (não é cookie) e vale por 30 minutos. Por segurança, o sistema guarda um código embaralhado (hash) da sua conexão de internet, nunca o endereço IP em si, junto com o cadastro. Ele serve para limitar abuso, contar as corridas e bloquear acessos indevidos, e é apagado junto com o cadastro.</li>
     <li><strong>Finalidade:</strong> liberar o acesso da corrida e permitir que o Edgard fale com você depois, pelo WhatsApp.</li>
     <li><strong>Base legal:</strong> seu consentimento, dado na caixa de aceite, que começa desmarcada.</li>
     <li><strong>Ofertas e novidades:</strong> só enviadas se você marcar a segunda caixa, separada. Você pode desfazer a qualquer momento pedindo ao Edgard ou respondendo “parar”.</li>

@@ -7,10 +7,11 @@
   function api(method, body) {
     return fetch("/api/moderate", {
       method: method,
-      headers: { "Content-Type": "application/json", "X-Admin-Key": key },
+      headers: { "Content-Type": "application/json", "X-Admin-Session": key },
       body: body ? JSON.stringify(body) : undefined
     }).then(function (r) {
       return r.json().then(function (j) {
+        if (r.status === 401) sair("Sessão expirada. Entre de novo.");
         if (!r.ok) throw new Error(j.error || "Erro");
         return j;
       });
@@ -67,7 +68,7 @@
     }).catch(function () { cvs.textContent = "Não foi possível verificar."; });
   }
   function cvCall(method, body) {
-    return fetch("/api/curriculo", { method: method, headers: { "X-Admin-Key": key }, body: body })
+    return fetch("/api/curriculo", { method: method, headers: { "X-Admin-Session": key }, body: body })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "Erro"); return j; }); });
   }
   cvu.addEventListener("click", function () {
@@ -93,7 +94,7 @@
   ths.addEventListener("click", function () {
     var v = document.querySelector('input[name="th"]:checked').value;
     ths.disabled = true; thm.textContent = "Salvando...";
-    fetch("/api/tema", { method: "POST", headers: { "Content-Type": "application/json", "X-Admin-Key": key }, body: JSON.stringify({ theme: v }) })
+    fetch("/api/tema", { method: "POST", headers: { "Content-Type": "application/json", "X-Admin-Session": key }, body: JSON.stringify({ theme: v }) })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "Erro"); return j; }); })
       .then(function () { thm.textContent = "Salvo: o site abre no tema " + (v === "light" ? "claro" : "escuro") + "."; })
       .catch(function (e) { thm.textContent = e.message; })
@@ -102,7 +103,7 @@
 
   function acLoad() {
     var s = document.getElementById("acs"), l = document.getElementById("acl");
-    fetch("/api/visita", { headers: { "X-Admin-Key": key }, cache: "no-store" })
+    fetch("/api/visita", { headers: { "X-Admin-Session": key }, cache: "no-store" })
       .then(function (r) { return r.json().then(function (x) { if (!r.ok) throw new Error(x.error || "Erro"); return x; }); })
       .then(function (x) {
         s.textContent = "";
@@ -126,11 +127,11 @@
   function rd(metodo, q, corpo) {
     return fetch("/api/radio" + (q || ""), {
       method: metodo,
-      headers: { "Content-Type": "application/json", "X-Admin-Key": key },
+      headers: { "Content-Type": "application/json", "X-Admin-Session": key },
       body: corpo ? JSON.stringify(corpo) : undefined,
       cache: "no-store"
     }).then(function (r) {
-      return r.json().then(function (x) { if (!r.ok) throw new Error(x.error || "Erro"); return x; });
+      return r.json().then(function (x) { if (r.status === 401) sair("Sessão expirada. Entre de novo."); if (!r.ok) throw new Error(x.error || "Erro"); return x; });
     });
   }
   function rdLoad() {
@@ -191,7 +192,7 @@
   document.getElementById("spg").addEventListener("click", rdBuscar);
   document.getElementById("spq").addEventListener("keydown", function (e) { if (e.key === "Enter") rdBuscar(); });
 
-  var ligada = false, contatos = [];
+  var ligada = false, contatos = [], ipsMap = {};
   function rdPainel() {
     var t = document.getElementById("rdt"), s = document.getElementById("rds"), e = document.getElementById("rde");
     rd("GET", "?acao=painel").then(function (x) {
@@ -249,7 +250,7 @@
   });
   function fmtTel(t) { var d = t.slice(2); return "(" + d.slice(0, 2) + ") " + d.slice(2, 7) + "-" + d.slice(7); }
   function ctLoad() {
-    rd("GET", "?acao=contatos").then(function (x) { contatos = x.itens; ctRender(); })
+    rd("GET", "?acao=contatos").then(function (x) { contatos = x.itens; ipsMap = x.ips || {}; ctRender(); })
       .catch(function (er) { document.getElementById("cts").textContent = er.message; });
   }
   function ctRender() {
@@ -261,7 +262,8 @@
       contatos.forEach(function (c) {
         var d = document.createElement("div"); d.className = "ct";
         var n = document.createElement("b"); n.textContent = c.nome;
-        var p = document.createElement("span"); p.textContent = fmtTel(c.tel) + (c.bloq ? " · BLOQUEADO" : "") + (c.mk ? " · aceita ofertas" : " · sem ofertas") + " · " + c.n + (c.n === 1 ? " corrida" : " corridas") + " · " + new Date(c.t2).toLocaleDateString("pt-BR");
+        var im = ipsMap[c.ip] || {}, bloq = !!(c.bloq || im.bloq), k = im.k || 1;
+        var p = document.createElement("span"); p.textContent = fmtTel(c.tel) + (bloq ? " · BLOQUEADO" : "") + (c.ip ? " · IP " + c.ip.slice(0, 6) + (k > 1 ? " (" + k + " números, " + (im.n || 0) + " cadastros)" : "") : "") + (c.mk ? " · aceita ofertas" : " · sem ofertas") + " · " + c.n + (c.n === 1 ? " corrida" : " corridas") + " · " + new Date(c.t2).toLocaleDateString("pt-BR");
         var ac = document.createElement("div"); ac.className = "acts";
         var w = document.createElement("a"); w.href = "https://wa.me/" + c.tel; w.target = "_blank"; w.rel = "noopener"; w.textContent = "WhatsApp"; w.className = "lk";
         var a = document.createElement("button"); a.type = "button"; a.textContent = "Apagar";
@@ -271,10 +273,13 @@
             contatos = contatos.filter(function (x) { return x.tel !== c.tel; }); ctRender();
           }).catch(function (er) { alert(er.message); });
         });
-        var bl = document.createElement("button"); bl.type = "button"; bl.textContent = c.bloq ? "Desbloquear" : "Bloquear";
+        var bl = document.createElement("button"); bl.type = "button"; bl.textContent = bloq ? "Desbloquear" : "Bloquear";
         bl.addEventListener("click", function () {
-          if (!c.bloq && !confirm("Bloquear " + c.nome + "? Ela não consegue mais liberar o acesso, e a sessão atual (se for ela) é encerrada.")) return;
-          rd("POST", "", { acao: "bloquear_contato", tel: c.tel, bloquear: !c.bloq }).then(function () { c.bloq = !c.bloq; ctRender(); }).catch(function (er) { alert(er.message); });
+          var outros = c.ip ? Math.max(0, k - 1) : 0;
+          if (!bloq && !confirm("Bloquear " + c.nome + "? Bloqueia o número e a conexão (IP) dela, e encerra a sessão se for ela." + (outros ? " Atenção: " + outros + " outro(s) número(s) já usaram esta mesma conexão e também ficam bloqueados." : ""))) return;
+          rd("POST", "", { acao: "bloquear_contato", tel: c.tel, bloquear: !bloq }).then(function () {
+            c.bloq = !bloq; if (c.ip) { ipsMap[c.ip] = ipsMap[c.ip] || {}; ipsMap[c.ip].bloq = !bloq; } ctRender();
+          }).catch(function (er) { alert(er.message); });
         });
         ac.appendChild(w); ac.appendChild(bl); ac.appendChild(a);
         d.appendChild(n); d.appendChild(p); d.appendChild(ac); l.appendChild(d);
@@ -296,11 +301,46 @@
     });
   });
 
+  var SK = "adm-sess", tmr = 0, sessExp = 0;
+  var base = location.pathname.replace(/\/+$/, "");
+  function sair(msg) {
+    var t = key; key = ""; sessExp = 0; clearInterval(tmr);
+    try { localStorage.removeItem(SK); } catch (e) {}
+    if (t) fetch(base + "/sair", { method: "POST", headers: { "X-Admin-Session": t } }).catch(function () {});
+    panel.hidden = true; document.getElementById("ou").hidden = true; lf.hidden = false;
+    document.getElementById("key").value = "";
+    lm.textContent = msg || ""; lm.className = "msg";
+  }
+  function relogio() {
+    var s = Math.max(0, Math.floor((sessExp - Date.now()) / 1000));
+    if (s <= 0) { sair("Sessão de 1 hora encerrada. Entre de novo."); return; }
+    document.getElementById("exp").textContent = "Sessão: " + Math.floor(s / 60) + " min";
+  }
+  function iniciar(exp) {
+    sessExp = exp; lf.hidden = true; document.getElementById("ou").hidden = false;
+    clearInterval(tmr); relogio(); tmr = setInterval(relogio, 15000);
+    cvInfo(); thLoad(); acLoad(); rdLoad(); rdPainel(); ctLoad();
+  }
+  document.getElementById("out").addEventListener("click", function () { sair("Você saiu."); });
+
   lf.addEventListener("submit", function (ev) {
     ev.preventDefault();
-    key = document.getElementById("key").value;
-    lm.textContent = "Entrando...";
-    load().then(function () { lf.hidden = true; cvInfo(); thLoad(); acLoad(); rdLoad(); rdPainel(); ctLoad(); })
-      .catch(function (e) { lm.textContent = e.message; lm.className = "msg err"; });
+    lm.textContent = "Entrando..."; lm.className = "msg";
+    fetch(base + "/sessao", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: document.getElementById("key").value }) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "Erro"); return j; }); })
+      .then(function (j) {
+        key = j.token;
+        try { localStorage.setItem(SK, JSON.stringify({ t: j.token, e: j.exp })); } catch (e) {}
+        return load().then(function () { iniciar(j.exp); });
+      })
+      .catch(function (e) { key = ""; lm.textContent = e.message; lm.className = "msg err"; });
   });
+
+  try {
+    var sv = JSON.parse(localStorage.getItem(SK) || "null");
+    if (sv && sv.t && sv.e > Date.now()) {
+      key = sv.t;
+      load().then(function () { iniciar(sv.e); }).catch(function () { sair(""); });
+    } else if (sv) { localStorage.removeItem(SK); }
+  } catch (e) {}
 })();

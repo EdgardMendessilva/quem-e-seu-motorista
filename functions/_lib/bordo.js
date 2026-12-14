@@ -58,20 +58,29 @@ export async function entrar(env, request, b) {
   const ant = await env.COMMENTS.get("ct:" + tel, "json");
   if (ant && ant.bloq) return { erro: "Acesso indisponível para este número. Fale com o motorista.", status: 403 };
   const ip = request.headers.get("CF-Connecting-IP") || "";
-  const ik = "ip:" + dia() + ":" + (await hash(ip + (env.ADMIN_KEY || "")));
+  const ih = await hash("ip1" + ip + (env.ADMIN_KEY || ""));
+  const ipr = (await env.COMMENTS.get("ipc:" + ih, "json")) || { n: 0, tels: [] };
+  if (ipr.bloq) return { erro: "Acesso indisponível para esta conexão. Fale com o motorista.", status: 403 };
+  const ik = "ip:" + dia() + ":" + ih;
   const n = parseInt((await env.COMMENTS.get(ik)) || "0", 10) || 0;
   if (n >= MAXIP) return { erro: "Muitas tentativas por hoje. Fale com o motorista.", status: 429 };
   await env.COMMENTS.put(ik, String(n + 1), { expirationTtl: 172800 });
 
   const t = agora(), mk = b.marketing === true;
   const ck = "ct:" + tel;
-  const c = { nome, mk, aceite: "v1", t1: ant ? ant.t1 : t, t2: t, n: (ant ? ant.n : 0) + 1 };
+  const c = { nome, mk, aceite: "v1", t1: ant ? ant.t1 : t, t2: t, n: (ant ? ant.n : 0) + 1, ip: ih };
   await env.COMMENTS.put(ck, JSON.stringify(c), {
-    expirationTtl: 365 * 86400, metadata: { nome, mk, t2: t, n: c.n },
+    expirationTtl: 365 * 86400, metadata: { nome, mk, t2: t, n: c.n, ip: ih },
+  });
+  // mapa por conexão: quantos cadastros e quais números já saíram deste IP (só o código embaralhado, nunca o IP)
+  ipr.n = (ipr.n || 0) + 1; ipr.t2 = t;
+  if (!ipr.tels.includes(tel)) { ipr.tels.push(tel); if (ipr.tels.length > 30) ipr.tels.shift(); }
+  await env.COMMENTS.put("ipc:" + ih, JSON.stringify(ipr), {
+    expirationTtl: 365 * 86400, metadata: { n: ipr.n, k: ipr.tels.length, t2: t, bloq: !!ipr.bloq },
   });
 
   const token = novoToken();
-  const s = { nome, tel, t0: t, exp: t + MIN * 60000, p: 0, b: 0, ult: 0, ped: [] };
+  const s = { nome, tel, ip: ih, t0: t, exp: t + MIN * 60000, p: 0, b: 0, ult: 0, ped: [] };
   await env.COMMENTS.put("bs:" + token, JSON.stringify(s), { expirationTtl: 7200 });
   await env.COMMENTS.put("rd:atual", token, { expirationTtl: 7200 });
   return { ok: true, token, exp: s.exp, nome };
@@ -147,7 +156,10 @@ export async function contatos(env) {
     .map((k) => ({ tel: k.name.slice(3), ...(k.metadata || {}) }))
     .filter((c) => !(del[c.tel] && del[c.tel] >= (c.t2 || 0)));
   itens.sort((a, b) => (b.t2 || 0) - (a.t2 || 0));
-  return { itens };
+  const li = await env.COMMENTS.list({ prefix: "ipc:", limit: 1000 });
+  const ips = {};
+  for (const k of li.keys) ips[k.name.slice(4)] = k.metadata || {};
+  return { itens, ips };
 }
 export async function apagarContato(env, tel) {
   if (!TEL.test(tel || "")) return { erro: "Número inválido", status: 400 };
@@ -165,14 +177,22 @@ export async function bloquearContato(env, tel, on) {
   if (!c) return { erro: "Contato não encontrado.", status: 404 };
   c.bloq = !!on;
   await env.COMMENTS.put("ct:" + tel, JSON.stringify(c), {
-    expirationTtl: 365 * 86400, metadata: { nome: c.nome, mk: c.mk, t2: c.t2, n: c.n, bloq: c.bloq },
+    expirationTtl: 365 * 86400, metadata: { nome: c.nome, mk: c.mk, t2: c.t2, n: c.n, ip: c.ip, bloq: c.bloq },
   });
+  let outros = 0;
+  if (c.ip) {
+    const ipr = (await env.COMMENTS.get("ipc:" + c.ip, "json")) || { n: 0, tels: [] };
+    ipr.bloq = !!on; outros = Math.max(0, (ipr.tels || []).length - 1);
+    await env.COMMENTS.put("ipc:" + c.ip, JSON.stringify(ipr), {
+      expirationTtl: 365 * 86400, metadata: { n: ipr.n, k: (ipr.tels || []).length, t2: ipr.t2 || 0, bloq: ipr.bloq },
+    });
+  }
   if (on) {
     const tok = await env.COMMENTS.get("rd:atual");
     const sess = tok ? await env.COMMENTS.get("bs:" + tok, "json") : null;
-    if (sess && sess.tel === tel) await encerrar(env);
+    if (sess && (sess.tel === tel || (c.ip && sess.ip === c.ip))) await encerrar(env);
   }
-  return { ok: true };
+  return { ok: true, outros };
 }
 
 // ---------- TV ao vivo (lista M3U/M3U8 definida pelo Edgard no painel) ----------

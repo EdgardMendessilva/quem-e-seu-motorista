@@ -67,6 +67,35 @@ async function serveAsset(env, url, assetPath) {
   return new Response(r.body, { status: r.status, headers: h });
 }
 
+function safeEq(a, b) {
+  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
+  let r = 0;
+  for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return r === 0;
+}
+const jres = (d, st = 200) => new Response(JSON.stringify(d), { status: st, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
+const SESS_MIN = 60;
+
+async function criarSessao(request, env) {
+  if (!env.COMMENTS || !env.ADMIN_KEY) return jres({ error: "Não configurado" }, 503);
+  const ip = request.headers.get("CF-Connecting-IP") || "";
+  const hb = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("al" + ip + env.ADMIN_KEY))).slice(0, 8);
+  const ik = "al:" + [...hb].map((x) => x.toString(16).padStart(2, "0")).join("") + ":" + Math.floor(Date.now() / 900000);
+  const n = parseInt((await env.COMMENTS.get(ik)) || "0", 10) || 0;
+  if (n >= 10) return jres({ error: "Muitas tentativas. Espere alguns minutos." }, 429);
+  let b = {};
+  try { b = await request.json(); } catch {}
+  if (!safeEq(String(b.key || ""), env.ADMIN_KEY)) {
+    await env.COMMENTS.put(ik, String(n + 1), { expirationTtl: 1800 });
+    return jres({ error: "Chave incorreta" }, 401);
+  }
+  const r = new Uint8Array(16); crypto.getRandomValues(r);
+  const tok = [...r].map((x) => x.toString(16).padStart(2, "0")).join("");
+  const exp = Date.now() + SESS_MIN * 60000;
+  await env.COMMENTS.put("as:" + tok, JSON.stringify({ exp }), { expirationTtl: SESS_MIN * 60 });
+  return jres({ token: tok, exp });
+}
+
 export async function onRequest({ request, env, next }) {
   const url = new URL(request.url);
   const p = (url.pathname.toLowerCase().replace(/\/+$/, "")) || "/";
@@ -80,6 +109,12 @@ export async function onRequest({ request, env, next }) {
       return serveAsset(env, url, "/admin-ui/");
     }
     if (p === base + "/spotify") return retorno(env, url);
+    if (p === base + "/sessao" && request.method === "POST") return criarSessao(request, env);
+    if (p === base + "/sair" && request.method === "POST") {
+      const t = request.headers.get("X-Admin-Session") || "";
+      if (env.COMMENTS && /^[0-9a-f]{32}$/.test(t)) await env.COMMENTS.delete("as:" + t);
+      return jres({ ok: true });
+    }
     if (p === base + "/admin.js") return serveAsset(env, url, "/admin-ui/admin.js");
     const PWA = { "/admin.css": "admin.css", "/pwa.js": "pwa.js", "/sw.js": "sw.js", "/manifest.webmanifest": "manifest.webmanifest",
       "/icon-180.png": "icon-180.png", "/icon-192.png": "icon-192.png", "/icon-512.png": "icon-512.png" };
@@ -88,5 +123,17 @@ export async function onRequest({ request, env, next }) {
   }
 
   if (EXACT.has(p) || PREFIXES.some((x) => p.startsWith(x))) return blocked();
+
+  // sessão do painel (1 h): troca o token pela chave só para as rotas /api/ internas
+  const st = request.headers.get("X-Admin-Session");
+  if (st && p.startsWith("/api/") && env.COMMENTS && env.ADMIN_KEY && /^[0-9a-f]{32}$/.test(st)) {
+    const sess = await env.COMMENTS.get("as:" + st, "json");
+    if (sess && sess.exp > Date.now()) {
+      const h = new Headers(request.headers);
+      h.set("X-Admin-Key", env.ADMIN_KEY);
+      h.delete("X-Admin-Session");
+      return next(new Request(request, { headers: h }));
+    }
+  }
   return next();
 }
