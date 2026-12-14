@@ -110,11 +110,11 @@
         var n = document.createElement("b"); n.textContent = m.nome;
         var a = document.createElement("span"); a.textContent = m.artista;
         t.appendChild(n); t.appendChild(a);
-        var btn = document.createElement("button"); btn.type = "button"; btn.className = "bd-gh"; btn.textContent = "Pedir";
+        var btn = document.createElement("button"); btn.type = "button"; btn.className = "bd-gh"; btn.textContent = "Tocar";
         btn.addEventListener("click", function () {
           btn.disabled = true; e.textContent = "";
           api("POST", { acao: "pedir", uri: m.uri, nome: m.nome, artista: m.artista })
-            .then(function (j) { btn.textContent = "Pedido ✓"; $("pr").textContent = j.pedidos; renderPed(j.ped); })
+            .then(function (j) { btn.textContent = "Tocando ✓"; $("pr").textContent = j.pedidos; renderPed(j.ped); })
             .catch(function (er) { e.textContent = er.message; btn.disabled = false; if (er.status === 401) { clearSess(); show("s-cad"); $("fe").textContent = er.message; } });
         });
         d.appendChild(im); d.appendChild(t); d.appendChild(btn); r.appendChild(d);

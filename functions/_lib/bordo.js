@@ -98,9 +98,9 @@ export async function pedir(env, tok, b) {
   const r = await exigir(env, tok);
   if (r.erro) return r;
   const s = r.s;
-  if (s.p >= MAXP) return { erro: "Você já usou os " + MAXP + " pedidos desta corrida.", status: 429 };
+  if (s.p >= MAXP) return { erro: "Você já escolheu as " + MAXP + " músicas desta corrida.", status: 429 };
   if (agora() - s.ult < INTERV) return { erro: "Aguarde alguns segundos entre os pedidos.", status: 429 };
-  const x = await tocarSp(env, String(b.uri || ""), "fila");
+  const x = await tocarSp(env, String(b.uri || ""), "agora");
   if (x.erro) return { erro: x.erro, status: x.status || 502 };
   s.p++; s.ult = agora();
   s.ped.push({ nome: limpa(b.nome, 100), artista: limpa(b.artista, 100) });
